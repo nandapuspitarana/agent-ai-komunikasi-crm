@@ -17,6 +17,7 @@ import { useTranslation } from '@/lib/i18n/I18nContext';
 import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ChatUI, ChatMessageData } from '@/components/chat/ChatUI';
+import { parseFormHtml } from '@/components/agent/response-builders/responseHtml';
 
 // --- Custom Nodes for React Flow ---
 const QuestionNode = ({ data }: { data: any }) => {
@@ -184,7 +185,13 @@ function AgentBuilderContent() {
     } else {
       setButtonRows([{label: '', value: ''}]);
     }
-    setFormFieldRows([{label: '', placeholder: '', type: 'text', required: false}]);
+    // Load the saved Lead Form back into the Form Builder rows.
+    const savedForm = intent.answerType === 'form' ? parseFormHtml(intent.answer ?? '') : null;
+    setFormFieldRows(
+      savedForm && savedForm.fields.length > 0
+        ? savedForm.fields
+        : [{label: '', placeholder: '', type: 'text', required: false}],
+    );
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeIntentId]);
 

@@ -129,11 +129,13 @@ export const IntentDetailView: React.FC<IntentDetailViewProps> = ({
             {/* Builder based on type */}
             {activeIntentData?.answerType === 'card' ? (
               <CardBuilder
+                key={activeIntentData?.id}
                 activeIntentData={activeIntentData}
                 onUpdate={onUpdateActiveIntent}
               />
             ) : activeIntentData?.answerType === 'form' ? (
               <FormBuilder
+                key={activeIntentData?.id}
                 activeIntentData={activeIntentData}
                 onUpdate={onUpdateActiveIntent}
                 formFieldRows={formFieldRows}
@@ -143,14 +145,15 @@ export const IntentDetailView: React.FC<IntentDetailViewProps> = ({
               <div className="space-y-4">
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    <label htmlFor="intent-message-content" className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">
                       Message Content
                     </label>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-slate-500">
                       Plain text or HTML formatting supported
                     </span>
                   </div>
                   <textarea
+                    id="intent-message-content"
                     rows={activeIntentData?.answerType === 'options' ? 3 : 5}
                     className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-light outline-none text-sm bg-slate-50 focus:bg-white resize-none transition-all"
                     value={activeIntentData?.answer ?? ''}

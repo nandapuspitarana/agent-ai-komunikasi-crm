@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { MessageSquare, LayoutList, ExternalLink, FormInput, UserCheck } from 'lucide-react';
+import React, { useId } from 'react';
+import { MessageSquare, LayoutList, ExternalLink, FormInput, UserCheck, Check } from 'lucide-react';
 
 interface ResponseTypeSelectorProps {
   value: string;
@@ -54,55 +54,59 @@ const TYPE_OPTIONS: TypeOption[] = [
   },
 ];
 
+// Native radio inputs: screen readers announce the group and the checked option,
+// and arrow keys move between options without extra code.
 export const ResponseTypeSelector: React.FC<ResponseTypeSelectorProps> = ({
   value,
   onChange,
 }) => {
+  const groupName = useId();
   return (
-    <div>
-      <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+    <fieldset>
+      <legend className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
         Response Type
-      </label>
+      </legend>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
         {TYPE_OPTIONS.map((opt) => {
           const Icon = opt.icon;
           const isSelected = value === opt.id;
           return (
-            <button
+            <label
               key={opt.id}
-              type="button"
-              onClick={() => onChange(opt.id)}
-              className={`p-2.5 rounded-xl border text-left transition-all flex flex-col items-start gap-1.5 ${
+              className={`cursor-pointer p-2.5 rounded-xl border text-left transition-colors flex flex-col items-start gap-1.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand has-[:focus-visible]:ring-offset-1 ${
                 isSelected
                   ? 'border-brand bg-brand-bg/60 text-brand shadow-sm ring-1 ring-brand/30'
-                  : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/80 text-slate-700'
+                  : 'border-slate-200 bg-white hover:border-slate-400 hover:bg-slate-50 text-slate-700'
               }`}
             >
-              <div className="flex items-center justify-between w-full">
-                <div
-                  className={`p-1.5 rounded-lg ${
-                    isSelected ? 'bg-brand text-white' : opt.badgeColor
-                  }`}
+              <input
+                type="radio"
+                name={groupName}
+                value={opt.id}
+                checked={isSelected}
+                onChange={() => onChange(opt.id)}
+                className="sr-only"
+              />
+              <span className="flex items-center justify-between w-full">
+                <span
+                  aria-hidden="true"
+                  className={`p-1.5 rounded-lg ${isSelected ? 'bg-brand text-white' : opt.badgeColor}`}
                 >
                   <Icon size={14} />
-                </div>
-                {isSelected && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
-                )}
-              </div>
-              <div>
-                <p className={`text-xs font-bold ${isSelected ? 'text-brand' : 'text-slate-800'}`}>
+                </span>
+                {isSelected && <Check size={16} aria-hidden="true" className="text-brand" />}
+              </span>
+              <span className="block">
+                <span className={`block text-xs font-bold ${isSelected ? 'text-brand' : 'text-slate-800'}`}>
                   {opt.label}
-                </p>
-                <p className="text-[10px] text-slate-400 line-clamp-1 leading-tight">
-                  {opt.desc}
-                </p>
-              </div>
-            </button>
+                </span>
+                <span className="block text-[11px] text-slate-500 leading-snug">{opt.desc}</span>
+              </span>
+            </label>
           );
         })}
       </div>
-    </div>
+    </fieldset>
   );
 };
 
