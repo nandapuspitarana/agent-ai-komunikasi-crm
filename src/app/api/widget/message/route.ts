@@ -801,6 +801,7 @@ export async function POST(req: NextRequest) {
             `INSTRUCTION:\n` +
             `- Provide a dynamic, friendly, natural, and helpful answer that directly addresses the user's specific query.\n` +
             `- Use the core factual reference above as the truth.\n` +
+            `- Rewrite it as a complete, professional FAQ answer: a direct answer first, then the relevant details. Do not copy it word for word, ignore any HTML in it, and drop casual phrases such as "In a nutshell".\n` +
             `- If this is a customer service handoff or issue report, acknowledge their specific problem with empathy, confirm that our CS team is stepping in, offer their centre front desk hotline (${resolvedCentreInfo?.phone || 'reception'}) for urgent on-site support, and append [HANDOFF_REQUESTED] at the end.\n` +
             `- Keep the tone executive, warm, and professional.`;
         }
