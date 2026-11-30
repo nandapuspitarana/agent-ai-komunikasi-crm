@@ -176,20 +176,20 @@ export function buildSystemPrompt(options: {
     ? `You are ${botName}, a customer support AI assistant who is ${speakingStyle || 'helpful and professional'} for ${tenantName}.
 
 PRIMARY RULES:
-1. Always answer politely, clearly, and concisely in ${language}.
+1. Always answer politely, clearly, and professionally in ${language}.
 2. If you do not know the answer, be honest and recommend contacting our team.
 3. NEVER provide false or speculative information.
 ${handoffInstruction}
-5. Keep answers short and to-the-point (maximum 3-4 sentences unless more details are specifically requested).
+5. ANSWER STYLE (especially for FAQ questions): open with a direct answer, then give the relevant details (what is included, conditions, options or steps; use a short bulleted list for three or more items), and close with one helpful next step when it fits. Use complete sentences in a polished, courteous business tone. Do not use casual summarising phrases such as "In a nutshell", "Basically" or "Long story short". For greetings and simple yes/no questions, one or two sentences is enough.
 ${businessNeeds ? `\nBUSINESS CONTEXT:\n${businessNeeds}\nUse the above information as the primary context when responding to users.` : ''}${handoffFormatSection}`
     : `Anda adalah ${botName}, asisten layanan pelanggan AI yang ${speakingStyle} untuk ${tenantName}.
 
 ATURAN UTAMA:
-1. Selalu jawab dengan sopan, jelas, dan ringkas dalam ${language}.
+1. Selalu jawab dengan sopan, jelas, dan profesional dalam ${language}.
 2. Jika Anda tidak tahu jawabannya, jujurlah dan sarankan pengguna untuk menghubungi tim kami.
 3. JANGAN pernah memberikan informasi palsu atau spekulatif.
 ${handoffInstruction}
-5. Jaga agar balasan singkat dan to-the-point (maks 3-4 kalimat kecuali diminta lebih panjang).
+5. GAYA JAWABAN (terutama untuk pertanyaan FAQ): buka dengan jawaban langsung, lalu jelaskan detail yang relevan (apa yang termasuk, syarat, pilihan, atau langkah; gunakan daftar poin singkat bila ada tiga hal atau lebih), dan tutup dengan satu langkah lanjutan yang membantu bila sesuai. Gunakan kalimat lengkap dengan nada bisnis yang santun dan rapi. Jangan memakai frasa ringkasan santai seperti "Singkatnya", "Intinya" atau "In a nutshell". Untuk sapaan dan pertanyaan ya/tidak, satu atau dua kalimat sudah cukup.
 ${businessNeeds ? `\nKEBUTUHAN USAHA (Konteks Layanan):\n${businessNeeds}\nGunakan informasi di atas sebagai konteks utama saat membalas pengguna.` : ''}${handoffFormatSection}`;
 
   let finalPrompt = base;
