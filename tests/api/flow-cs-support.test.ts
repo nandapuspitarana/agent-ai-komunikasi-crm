@@ -210,14 +210,31 @@ describe('CEO SUITE Customer Service & Support Flow Integrity', () => {
       });
     });
 
-    it('TEST-CS-22 Every FAQ answer card shows the official answer word for word and ends the journey', () => {
+    // Card text: userjourney/faq-answer-cards.md, the official answers written as professional FAQ cards. The widget
+    // shows these cards without the AI, so they must not open with "In a nutshell" (the official wording) or the like.
+    const cardsPath = path.join(process.cwd(), 'userjourney', 'faq-answer-cards.md');
+    const cardAnswers = new Map<string, string>(fs.readFileSync(cardsPath, 'utf8').replace(/\r\n/g, '\n')
+      .split(/\n### /).slice(1).map((block) => {
+        const [title, ...rest] = block.split('\n');
+        return [title.trim(), rest.join('\n').trim()] as [string, string];
+      }));
+
+    it('TEST-CS-22 Every FAQ answer card shows its professional card text from faq-answer-cards.md and ends the journey', () => {
+      expect(Array.from(cardAnswers.keys()).sort()).toEqual(faqQuestions.map((q) => q.question).sort());
       const failures: string[] = [];
       for (const q of faqQuestions) {
         const card = answerFor(q.question);
         if (!card) { failures.push(`no card: ${q.question}`); continue; }
         if (card.options !== '') failures.push(`has buttons: ${q.question}`);
         if (!card.metadata?.fixedReply) failures.push(`not a fixed reply: ${q.question}`);
-        if (!plainText(card.response).includes(mdText(q.answer))) failures.push(`answer differs: ${q.question}`);
+        const body = card.response.match(/<div class='small'>([\s\S]*)<\/div><\/div>$/)?.[1] ?? '';
+        // Whitespace aside: a tag becomes a space, so "(see <a>url</a>)" reads "(see url )"
+        const noSpace = (t: string) => t.replace(/\s+/g, '');
+        if (noSpace(plainText(body)) !== noSpace(mdText(cardAnswers.get(q.question) ?? ''))) {
+          failures.push(`card text differs: ${q.question}`);
+        }
+        if (/in a nutshell|basically|long story short/i.test(body)) failures.push(`casual phrase: ${q.question}`);
+        if (plainText(body).startsWith(q.question)) failures.push(`repeats the question: ${q.question}`);
       }
       expect(failures).toEqual([]);
       // Links in answers are clickable

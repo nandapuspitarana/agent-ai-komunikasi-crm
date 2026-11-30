@@ -5337,7 +5337,7 @@
           "What is a serviced office"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>What is a serviced office?</div><div class='small'>Also known as managed offices, business centers and executive suites, serviced offices provide fully-equipped facilities managed by a service facility management company. They empower businesses, from start-ups to small-, medium-sized enterprises and large-scale companies to rent office spaces that are suitable and customizable to their needs. Naturally, a serviced office room can cater to as few as one individual and as many as 20 persons.</div></div>",
+        "response": "<div class='card'><div class='card-title'>What is a serviced office?</div><div class='small'>A serviced office is a fully equipped, ready-to-use office that is managed by a professional facility management company. Serviced offices are also known as managed offices, business centers or executive suites.<br/><br/>• Suitable for start-ups, small and medium-sized enterprises and large companies<br/>• Office space that can be customized to your needs<br/>• Rooms for as few as one person and up to 20 people</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5354,7 +5354,7 @@
           "Why would I need a serviced office"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>Why would I need a serviced office?</div><div class='small'>With minimal to no capital investment needed in leasing a serviced office, you can enjoy immediate access to fully furnished and well-equipped office without losing time and focus on growing your business. This modern approach to office space provides a complete business solution, and is increasingly popular with small firms and start-ups. However, due to serviced offices’ complete and fully-equipped nature, even large-scale companies find that business support services have considerable appeal.</div></div>",
+        "response": "<div class='card'><div class='card-title'>Why would I need a serviced office?</div><div class='small'>A serviced office gives you immediate access to a fully furnished, well-equipped workspace with minimal or no capital investment, so your time and attention stay on growing your business.<br/><br/>• A complete business solution that is increasingly popular with start-ups and small firms<br/>• Business support services already in place, which large companies also value<br/>• No time lost on setting up and furnishing an office</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5371,7 +5371,7 @@
           "Are serviced offices better value than traditional office space"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>Are serviced offices better value than traditional office space?</div><div class='small'>This really depends on several varying factors, such as location, building facilities and the included amenities. On its own, traditional office space may be less expensive than serviced offices but you’d only be getting an empty space. Additional expenses with traditional office space usually include overheads such as building dues, electricity, office space set-up, IT set-up, office furniture, telephone lines and office space interiors. Serviced office spaces are offered at a higher price because they already include all of these costs. Most importantly, serviced office spaces buy you more time for your business so you can focus on the more important matters and keep your business running smoothly.</div></div>",
+        "response": "<div class='card'><div class='card-title'>Are serviced offices better value than traditional office space?</div><div class='small'>It depends on the location, the building facilities and the amenities included.<br/><br/>A traditional office may have a lower rent, but you lease an empty space and usually pay separately for:<br/>• Building dues and electricity<br/>• Office and IT set-up<br/>• Office furniture and interiors<br/>• Telephone lines<br/><br/>A serviced office has a higher price because these costs are already included. It also saves you time, so you can focus on running your business.</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5388,7 +5388,7 @@
           "Why choose CEO SUITE"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>Why choose CEO SUITE?</div><div class='small'>We’re Asia’s only one-stop Serviced Office Provider, run by multi-cultural industry experts. For more than 29 years, our predominantly female team have provided premium workplace solutions at reasonable rates, helping businesses of all sizes to expand throughout Asia with a minimum of culture shock. Located in some of the most prestigious buildings in the Asia-Pacific region, we offer an unparalleled range of services, from sourcing the right local business partners to legal accounting, payroll and IT. We leverage our broad connections and experience to enable you to make an impact in a region where every city has its own regulations, culture and ways of conducting business. By joining one CEO SUITE location, you are supported at our premium locations across Asia.</div></div>",
+        "response": "<div class='card'><div class='card-title'>Why choose CEO SUITE?</div><div class='small'>CEO SUITE is Asia’s only one-stop serviced office provider, run by multicultural industry experts. For more than 29 years, our predominantly female team has provided premium workplace solutions at reasonable rates, helping businesses of all sizes expand across Asia with a minimum of culture shock.<br/><br/>• Centers in some of the most prestigious buildings in the Asia-Pacific region<br/>• A full range of services, from finding the right local business partners to legal, accounting, payroll and IT<br/>• Broad connections and experience in a region where every city has its own regulations, culture and ways of doing business<br/>• One membership gives you support at our premium locations across Asia</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5406,7 +5406,7 @@
           "What is a co-working space or shared office"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>What is a co-working space, or shared office?</div><div class='small'>In a nutshell, the term refers to a space that provides fully equipped and fully furnished workstations that are ready for use and perfect for entrepreneurs and freelancers who choose not to work from home, and/or branch office/s. Co-working spaces are offered at a much lower price than traditional working spaces and offer more flexibility with daily, weekly and monthly access. Facilities such as mail handling, telephone, internet and admin support can all be made available.</div></div>",
+        "response": "<div class='card'><div class='card-title'>What is a co-working space, or shared office?</div><div class='small'>A co-working space (or shared office) provides fully equipped, fully furnished workstations that are ready to use. It suits entrepreneurs and freelancers who prefer not to work from home, as well as companies that need a branch office.<br/><br/>• Lower cost than a traditional office<br/>• Flexible daily, weekly and monthly access<br/>• Mail handling, telephone, internet and administrative support available</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5423,7 +5423,7 @@
           "Do I need a co-working space"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>Do I need a co-working space?</div><div class='small'>For many entrepreneurs, working from home can be a lonely experience. Co-working environments have risen in popularity because they provide opportunities for networking with other small business owners and professional freelancers. They also offer a wealth of resources and the chance to connect with potential partners, clients and even outsource tasks. Co-working spaces offer entrepreneurs the most cost-effective way to launch their business as it costs them less than renting their own office. It also allows them the flexibility of scaling up or down to suit their business needs.</div></div>",
+        "response": "<div class='card'><div class='card-title'>Do I need a co-working space?</div><div class='small'>A co-working space is the most cost-effective way to launch a business: it costs less than renting your own office and lets you scale up or down as your needs change.<br/><br/>• Networking with other business owners and professional freelancers, instead of working alone at home<br/>• Access to shared resources and the chance to meet potential partners and clients<br/>• Opportunities to outsource tasks within the community</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5440,7 +5440,7 @@
           "What are the differences between standard co-working space and a dedicated workstation"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>What are the differences between standard co-working space and a dedicated workstation?</div><div class='small'>Co-working space is available by the day, week and month during office hours. A co-working client has access to either an unassigned work desk or workspace in a common area such as a business lounge with high-speed internet access. A dedicated workstation offers greater exclusivity, with 24/7 access to their own assigned workspace.</div></div>",
+        "response": "<div class='card'><div class='card-title'>What are the differences between standard co-working space and a dedicated workstation?</div><div class='small'>The difference is in access and exclusivity:<br/>• <b>Co-working space:</b> available by the day, week or month during office hours, with an unassigned desk or a seat in a common area such as the business lounge, including high-speed internet<br/>• <b>Dedicated workstation:</b> your own assigned workspace with 24/7 access</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5457,7 +5457,7 @@
           "What is a virtual office"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>What is a virtual office?</div><div class='small'>A virtual office is a substitute for the traditional work environment, and delivers results through the web, telephone and other technologies. Virtual offices operate without any actual physical office space; all operations (whether internal or external business processes and communication) are performed via the Internet and phone lines. Employee(s) work remotely and perform daily office tasks with the use of software and application tools dependent on the Internet. Most virtual offices offer a business address for postal communication and secretarial support.</div></div>",
+        "response": "<div class='card'><div class='card-title'>What is a virtual office?</div><div class='small'>A virtual office gives your business a professional presence without a physical office. Your team works remotely, and business operations and communication run over the internet and phone lines.<br/><br/>A virtual office usually includes:<br/>• A business address for your mail<br/>• Secretarial support</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5474,7 +5474,7 @@
           "Why would I need a virtual office"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>Why would I need a virtual office?</div><div class='small'>Although a virtual office is not a universal solution for every business, there are many good reasons why it makes sense to consider getting one. For lean start-ups that are still testing the waters: the less capital you spend, the better. Establishing a virtual office kick-starts your most important business operations and gives you the advantage of having a prestigious business address to present to your clients and business prospects. Even with SMEs, a virtual office helps lower overheads by eliminating the cost of a physical office for your small group of workers. When it comes to large-scale businesses, branching out internationally may be one of your goals. When exploring a totally different market, a virtual office can be the best solution.</div></div>",
+        "response": "<div class='card'><div class='card-title'>Why would I need a virtual office?</div><div class='small'>A virtual office gives you a prestigious business address and keeps your overheads low, because you do not pay for a physical office. It is not the right fit for every business, but it suits many:<br/><br/>• <b>Start-ups:</b> get your key business operations running while spending as little capital as possible<br/>• <b>Small and medium-sized enterprises:</b> lower overheads for a small team<br/>• <b>Large companies:</b> test a new market or expand internationally before opening a physical office</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5491,7 +5491,7 @@
           "Can I upgrade my virtual office to a serviced office with CEO SUITE"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>Can I upgrade my virtual office to a serviced office with CEO SUITE?</div><div class='small'>Yes, you can. In fact, CEO SUITE welcomes upgrades and downgrades of your availed package. One of the things that separates us from our competitors is that our clients can customize their office solutions in accordance with their changing requirements.</div></div>",
+        "response": "<div class='card'><div class='card-title'>Can I upgrade my virtual office to a serviced office with CEO SUITE?</div><div class='small'>Yes. CEO SUITE welcomes upgrades and downgrades of your package, so you can adjust your office solution as your requirements change.</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5508,7 +5508,7 @@
           "How can I book a venue"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>How can I book a venue?</div><div class='small'>There are several different ways to book a venue with us:<br/>• Online, via our web form or booking portal: <a href='https://booking.ceosuite.com' target='_blank'>https://booking.ceosuite.com</a><br/>• Call or email our business center. Visit <a href='https://www.ceosuite.com/locations/' target='_blank'>https://www.ceosuite.com/locations/</a> for contact details.<br/>• WeChat (China Only)<br/><br/>When making your booking, please tell us:<br/>• Your name and business name<br/>• Date of event<br/>• Time of booking<br/>• Number of participants<br/>• Equipment needed<br/>• Set-up requirements<br/>• Any other pertinent information regarding your event</div></div>",
+        "response": "<div class='card'><div class='card-title'>How can I book a venue?</div><div class='small'>You can book a venue in any of these ways:<br/>• Online through our booking portal: <a href='https://booking.ceosuite.com' target='_blank'>https://booking.ceosuite.com</a><br/>• By phone or email to our business center (contact details at <a href='https://www.ceosuite.com/locations/' target='_blank'>https://www.ceosuite.com/locations/</a>)<br/>• WeChat (China only)<br/><br/>When you book, please include:<br/>• Your name and company name<br/>• Date and time of the event<br/>• Number of participants<br/>• Equipment and set-up requirements<br/>• Any other details about your event</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5525,7 +5525,7 @@
           "Can I get access to the venue early to set-up"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>Can I get access to the venue early to set-up?</div><div class='small'>Yes, we extend a 30-minute leeway for all clients. Beyond that, we charge a small one-time admin fee that varies for each center.</div></div>",
+        "response": "<div class='card'><div class='card-title'>Can I get access to the venue early to set-up?</div><div class='small'>Yes. All clients may arrive up to 30 minutes early to set up at no charge. Earlier access is subject to a small one-time administration fee, which varies by center.</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5542,7 +5542,7 @@
           "Can my event go beyond the business hours of your center"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>Can my event go beyond the business hours of your center?</div><div class='small'>Yes. Please note that some of our centers are in buildings with centralized AC systems that automatically turn off after business hours, and additionally charges may apply to turn on the AC.</div></div>",
+        "response": "<div class='card'><div class='card-title'>Can my event go beyond the business hours of your center?</div><div class='small'>Yes. Please note that some of our centers are in buildings where the central air-conditioning switches off automatically after business hours, so an additional charge may apply to keep it running.</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5559,7 +5559,7 @@
           "Does CEO SUITE rent out presentation equipment"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>Does CEO SUITE rent out presentation equipment?</div><div class='small'>Yes, we have in-house presentation equipment available for rent (high-definition displays, projectors, conference speakerphones, video conferencing equipment, and whiteboards).</div></div>",
+        "response": "<div class='card'><div class='card-title'>Does CEO SUITE rent out presentation equipment?</div><div class='small'>Yes. The following in-house presentation equipment is available for rent:<br/>• High-definition displays<br/>• Projectors<br/>• Conference speakerphones<br/>• Video conferencing equipment<br/>• Whiteboards</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5576,7 +5576,7 @@
           "Do you provide technical assistance"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>Do you provide technical assistance?</div><div class='small'>Yes, we’ll help out in whatever way we can to make your event a success. Our IT specialists and/or office assistants can help in setting-up any presentation equipment.</div></div>",
+        "response": "<div class='card'><div class='card-title'>Do you provide technical assistance?</div><div class='small'>Yes. Our IT specialists and office assistants can help you set up presentation equipment and support your event so it runs smoothly.</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5593,7 +5593,7 @@
           "Does CEO SUITE provide catering services"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>Does CEO SUITE provide catering services?</div><div class='small'>Yes, we do. Once you get in touch with us, our manager can send you a list of food items and cuisines to choose from. If you would prefer food from a specific establishment, we can order it for you, a service charge on top of your food bill may be applicable.</div></div>",
+        "response": "<div class='card'><div class='card-title'>Does CEO SUITE provide catering services?</div><div class='small'>Yes. Once you contact us, our manager will send you a selection of dishes and cuisines to choose from. If you prefer food from a specific restaurant, we can order it for you; a service charge may apply on top of the food bill.</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5610,7 +5610,7 @@
           "Can we bring in our own food and beverages"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>Can we bring in our own food and beverages?</div><div class='small'>Yes, with applicable service and corkage fees depending on your food items and if you require assistance on food service or beverage refills.</div></div>",
+        "response": "<div class='card'><div class='card-title'>Can we bring in our own food and beverages?</div><div class='small'>Yes. Service and corkage fees apply, depending on the food and drinks you bring and whether you need help with food service or beverage refills.</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5627,7 +5627,7 @@
           "Are you able to provide staff for my event"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>Are you able to provide staff for my event?</div><div class='small'>You can request for waiters to be assigned to your event if you select a catering package. You can ask our office assistants for occasional tasks, but they can’t be assigned for the whole duration of the event as they need to attend to other clients within our business centers. You can also request for our secretaries to record minutes of the meeting on your behalf for a small fee.</div></div>",
+        "response": "<div class='card'><div class='card-title'>Are you able to provide staff for my event?</div><div class='small'>Yes, with the following options:<br/>• <b>Waiters:</b> can be assigned to your event when you choose a catering package<br/>• <b>Office assistants:</b> available for occasional tasks, but not for the whole event, as they also serve other clients in the business center<br/>• <b>Secretaries:</b> can take the minutes of your meeting for a small fee</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",
@@ -5644,7 +5644,7 @@
           "Is wired/wireless internet access available"
         ],
         "responseType": "card",
-        "response": "<div class='card'><div class='card-title'>Is wired/wireless internet access available?</div><div class='small'>Yes, all our facilities are equipped with both enterprise-grade wired and wireless internet access (high-speed Wi-Fi).</div></div>",
+        "response": "<div class='card'><div class='card-title'>Is wired/wireless internet access available?</div><div class='small'>Yes. All our facilities have enterprise-grade wired internet and high-speed Wi-Fi.</div></div>",
         "options": "",
         "metadata": {
           "category": "FAQ",

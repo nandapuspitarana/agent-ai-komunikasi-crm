@@ -321,7 +321,9 @@ function centreCard(name, meta) {
 
 // ---------------------------------------------------------------------------------------------------
 // FAQ menu: Start -> FAQ -> topic -> answer card, from the official FAQ (ceosuite.com). The answer card is
-// the end of the journey, like a centre card. Answers are shown word for word.
+// the end of the journey, like a centre card. The questions and facts come from the official FAQ; the card text
+// comes from faq-answer-cards.md, the same answers written as professional FAQ cards (direct answer first, then the
+// details as a list). The official file stays word for word because the knowledge base uses it.
 // ---------------------------------------------------------------------------------------------------
 const FAQ = 'FAQ';
 const faqMd = fs.readFileSync(path.join(__dirname, 'knowledge base', 'L1-faq-ceosuite-official-website.md'), 'utf8')
@@ -342,6 +344,20 @@ if (faqSections.length !== faqTopicLabels.length) {
   throw new Error(`FAQ has ${faqSections.length} sections, faqTopicLabels has ${faqTopicLabels.length}: update faqTopicLabels`);
 }
 for (const s of faqSections) if (!s.questions.length) throw new Error(`FAQ section "${s.title}" has no questions`);
+
+// Card text per official question: "### <question>" headings in faq-answer-cards.md
+const cardMd = fs.readFileSync(path.join(__dirname, 'faq-answer-cards.md'), 'utf8').replace(/\r\n/g, NL);
+const cardAnswers = new Map(cardMd.split(/\n### /).slice(1).map(block => {
+  const [title, ...rest] = block.split(NL);
+  return [title.trim(), rest.join(NL).trim()];
+}));
+const officialQuestions = faqSections.flatMap(s => s.questions.map(q => q.question));
+const missingCards = officialQuestions.filter(q => !cardAnswers.get(q));
+const unknownCards = [...cardAnswers.keys()].filter(q => !officialQuestions.includes(q));
+if (missingCards.length || unknownCards.length) {
+  throw new Error('faq-answer-cards.md must have one "### " card per official FAQ question. ' +
+    `Missing: ${JSON.stringify(missingCards)}. Not in the official FAQ: ${JSON.stringify(unknownCards)}`);
+}
 
 // FAQ answers are markdown: paragraphs, "- " lists, [text](url) links and **bold**
 function mdToHtml(md) {
@@ -377,7 +393,7 @@ const faqAnswerIntents = faqSections.flatMap(s => s.questions.map(q => ({
   // The question as written and without its question mark, so a visitor who types it gets the answer
   trainingPhrases: [q.question, q.question.replace(/\?$/, ''), noComma(q.question).replace(/\?$/, '')],
   responseType: 'card',
-  response: `<div class='card'><div class='card-title'>${escHtml(q.question)}</div><div class='small'>${mdToHtml(q.answer)}</div></div>`,
+  response: `<div class='card'><div class='card-title'>${escHtml(q.question)}</div><div class='small'>${mdToHtml(cardAnswers.get(q.question))}</div></div>`,
   options: '',
   metadata: { category: 'FAQ', fixedReply: true, topic: s.label, source: 'L1-faq-ceosuite-official-website.md' }
 })));
