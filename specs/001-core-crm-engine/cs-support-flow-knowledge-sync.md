@@ -37,8 +37,12 @@ knowledge base.
    button per centre) and one card per centre (`responseType: card`, no buttons).
 4. Builds the FAQ menu from `L1-faq-ceosuite-official-website.md` (the official ceosuite.com FAQ, 19 questions):
    **Start -> FAQ -> topic -> answer card**. One topic per `## n.` section of the file (labels in
-   `faqTopicLabels`, in file order), one button per `### Qn:` question, and an answer card that shows the official
-   answer word for word (markdown lists and links rendered as HTML) and ends the journey. 26 intents, 64 in all.
+   `faqTopicLabels`, in file order), one button per `### Qn:` question, and an answer card that ends the journey.
+   26 intents, 64 in all. The card text comes from `userjourney/faq-answer-cards.md`: the same facts written as a
+   professional FAQ answer (direct answer first, then the details as a list, no "In a nutshell"), because the
+   widget shows the card without the AI. The generator stops when a question has no card there or a card there is
+   not an official question. The official file stays word for word for the knowledge base (RAG); change a fact
+   in both files. (Until 2026-11-30 the card showed the official wording, which opens with "In a nutshell".)
    `L1-faq-common-visitor-questions.md` is not used here: it is operator-neutral research that quotes other
    operators, so it stays RAG-only.
 5. Adds training phrases (English and Indonesian) so free text reaches the right intent (section 3).
@@ -196,7 +200,7 @@ If an Indonesian summary (`[Laporan Masalah ke Perusahaan]`) still appears, the 
 
 | File | Covers |
 |---|---|
-| `tests/api/flow-cs-support.test.ts` (`TEST-CS-01`..`23`) | Flow shape (start -> city -> card and start -> FAQ -> topic -> answer, FAQ button first, no loops, no back buttons, no duplicates, no dead buttons, no `,` or `|` in buttons), centre cards against the KB (address, phone, hours, map link, email, convenience, amenities, description), FAQ topics and answers against the official FAQ file word for word, typed FAQ questions, free-text questions per centre and per city (AI on and off), centre-less questions, no WhatsApp |
+| `tests/api/flow-cs-support.test.ts` (`TEST-CS-01`..`23`) | Flow shape (start -> city -> card and start -> FAQ -> topic -> answer, FAQ button first, no loops, no back buttons, no duplicates, no dead buttons, no `,` or `|` in buttons), centre cards against the KB (address, phone, hours, map link, email, convenience, amenities, description), FAQ topics against the official FAQ file, answer cards against `faq-answer-cards.md` (no casual phrases), typed FAQ questions, free-text questions per centre and per city (AI on and off), centre-less questions, no WhatsApp |
 | `tests/api/dynamic-handoff.test.ts` (`TEST-DH-01`..`17`) | Centre lookup, handoff replies per centre / city, handoff buttons open intents of the CS flow |
 | `tests/api/kb-consistency.test.ts` (`TEST-KB-10`..`15`) | No duplicated names/phrases, centre vs city routing, WordPress export de-duplication, L2 documents match the JSON, no WhatsApp in documents |
 | `tests/api/sync-knowledge.test.ts` (`TEST-KB-01`..`08`) | Centres JSON chunks, superseded sources, RAG isolation columns, no centre manager names, no empty or heading-only chunks, no lost text, headings on continuation chunks, `CHUNKER_VERSION` in the KB hash, dry-run plan, Dockerfile/compose wiring |
