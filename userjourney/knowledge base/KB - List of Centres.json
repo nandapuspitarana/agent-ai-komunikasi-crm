@@ -2,6 +2,8 @@
   {
     "centre_name": "AXA Tower",
     "brand": "AXA",
+    "city": "Jakarta",
+    "country": "Indonesia",
     "amenities": [
       "Kuningan City mega-development incorporating luxurious shopping brands, local and international restaurants",
       "Exclusive Denpasar Residence & 2 blocks of contemporary-Balinese mixed design of residential apartments",
@@ -34,6 +36,8 @@
   {
     "centre_name": "Athenee Tower",
     "brand": "ATT",
+    "city": "Bangkok",
+    "country": "Thailand",
     "amenities": [
       "34 storeys",
       "10 elevators",
@@ -65,6 +69,8 @@
   {
     "centre_name": "Centennial Tower",
     "brand": "CTN",
+    "city": "Singapore",
+    "country": "Singapore",
     "amenities": [
       "This luxurious business center is designed with feng-shui principles and boasts unobstructed waterfront views of Marina Bay and lush green skyline from its reception, lounge and boardroom."
     ],
@@ -96,6 +102,8 @@
   {
     "centre_name": "Chinachem Tower",
     "brand": "WCC",
+    "city": "Hong Kong",
+    "country": "Hong Kong",
     "amenities": [
       "Prime location in the heart of Central, Hong Kong",
       "Newly refurbished 23-storey commercial building, strategically located at the junction of Connaught Road Central and Pottinger Street",
@@ -125,6 +133,8 @@
   {
     "centre_name": "Hong Kong New World Tower",
     "brand": "HKN",
+    "city": "Shanghai",
+    "country": "China",
     "description": "Operating from the 47th floor of this iconic 61-story landmark, the center provides sweeping views of the Huangpu River. Designed as a prominent hub where commerce meets culture, it features modern IT infrastructure and an elegant art deco style.",
     "amenities": [
       "61 storeys",
@@ -154,6 +164,8 @@
   {
     "centre_name": "Indonesia Stock Exchange Tower 2",
     "brand": "IDX",
+    "city": "Jakarta",
+    "country": "Indonesia",
     "amenities": [
       "Most iconic building in Indonesia – the Indonesia Stock Exchange Tower",
       "International banks",
@@ -187,6 +199,8 @@
   {
     "centre_name": "K11 ATELIER Victoria Dockside",
     "brand": "KHK",
+    "city": "Hong Kong",
+    "country": "Hong Kong",
     "amenities": [
       "Prime Waterfront Location With Iconic Views of the Victoria Harbour, A Brand New Commercial and Retail Complex open in 2019 with the Newest 6 STAR Rosewood Hotel and K11 Musea Retail Arcade",
       "Luxurious Lift Lobby, Office Clients can display Company signage at 7/F Lift Lobby",
@@ -217,6 +231,8 @@
   {
     "centre_name": "Kyobo Building",
     "brand": "KYB",
+    "city": "Seoul",
+    "country": "South Korea",
     "amenities": [
       "Seoul's most iconic building",
       "Safe and eco-friendly building",
@@ -253,6 +269,8 @@
   {
     "centre_name": "Lotte Center Hanoi",
     "brand": "LCH",
+    "city": "Hanoi",
+    "country": "Vietnam",
     "description": "Centrally located in Hanoi, this prominent skyscraper blends modern architecture with sustainable design, serving as a dynamic hub for both business and leisure.",
     "convenience": [
       "30 minutes from Noi Bai airport by car",
@@ -283,6 +301,8 @@
   {
     "centre_name": "Twin Towers (East)",
     "brand": "LGT",
+    "city": "Beijing",
+    "country": "China",
     "amenities": [
       "International Grade A Office Facilities",
       "Centrally located in the heart of the business district; premium location.",
@@ -319,6 +339,8 @@
   {
     "centre_name": "Shanghai Lujiazui Finance Plaza",
     "brand": "LJZ",
+    "city": "Shanghai",
+    "country": "China",
     "description": "Situated on Level 18 with an exclusive balcony, this facility is located in the Lujiazui Free Trade Zone. It offers convenient access to a shopping mall, dining, fitness centers, nearby 5-star luxury hotels, and an outdoor sunken garden suitable for meetings and events.",
     "amenities": [
       "20 storeys",
@@ -352,6 +374,8 @@
   {
     "centre_name": "LKG Tower",
     "brand": "LKG",
+    "city": "Manila",
+    "country": "Philippines",
     "amenities": [
       "Located in the heart of Makati City's financial district on the 37th floor",
       "Modern 39-story, 591-foot Grade A building design"
@@ -384,6 +408,8 @@
   {
     "centre_name": "Menara Maxis",
     "brand": "MKL",
+    "city": "Kuala Lumpur",
+    "country": "Malaysia",
     "amenities": [
       "Kuala Lumpur’s largest upmarket mall, KLCC",
       "Malaysian Philharmonic Orchestra Hall",
@@ -419,6 +445,8 @@
   {
     "centre_name": "Menara Maxis",
     "brand": "MMX",
+    "city": "Kuala Lumpur",
+    "country": "Malaysia",
     "amenities": [
       "Kuala Lumpur’s largest upmarket mall, KLCC",
       "Malaysian Philharmonic Orchestra Hall",
@@ -454,6 +482,8 @@
   {
     "centre_name": "Nan Fung Tower",
     "brand": "WNF",
+    "city": "Hong Kong",
+    "country": "Hong Kong",
     "amenities": [
       "Prime location in the heart of Central, Hong Kong",
       "Newly refurbished 23-storey commercial building, strategically located at the junction of Connaught Road Central and Pottinger Street",
@@ -483,6 +513,8 @@
   {
     "centre_name": "One Pacific Place",
     "brand": "OPP",
+    "city": "Jakarta",
+    "country": "Indonesia",
     "amenities": [
       "Luxurious 5-star Ritz Carlton Hotel",
       "Upscale mega mall, the Pacific Place Mall featuring many first class international restaurants, and boutiques",
@@ -515,6 +547,8 @@
   {
     "centre_name": "Ping An Finance Center",
     "brand": "PAN",
+    "city": "Hangzhou",
+    "country": "China",
     "description": "Located on the 7th to 9th floors of the iconic Ping An Finance Center, in the heart of Qianjiang New City CBD, CEO SUITE Hangzhou offers the latest in premium workspace solutions – including private office suites, coworking spaces, video conferencing rooms, meeting and conference facilities, phone booths, and networking lounges – all equipped with cutting-edge IT and telecommunications systems.\n\nSpanning an impressive 6,200 square meters across three interconnected floors with internal stairways, the space is designed to promote seamless collaboration and flexibility. It also features three fully equipped server room – built to support technology companies and clients with data-intensive operational requirements.\n\nThis newest location is directly connected to Yuefang Mall and is adjacent to major landmarks such as the Citizen Center, Hangzhou Grand Theatre, and the International Conference Center. Facing south, it offers a serene view of the rippling Qiantang River.\n\nThe workspace includes a wide range of thoughtfully designed shared amenities such as meeting rooms, relaxation lounges, quiet zones, tea rooms, printing areas, phone booths, and comfortable breakout spaces – all crafted to create a dynamic, inspiring environment that redefines the traditional office experience.\n\nCEO SUITE also provides meeting room rentals, virtual offices, and tailored serviced office solutions for businesses of all sizes.",
     "amenities": [
       "31 storeys (Tower B)",
@@ -549,6 +583,8 @@
   {
     "centre_name": "Parnas Tower",
     "brand": "PNS",
+    "city": "Seoul",
+    "country": "South Korea",
     "amenities": [
       "Landmark building in an upmarket location at COEX",
       "Directly connected to Parnas InterContinental Hotel, and Korea’s most luxurious COEX mall, Parnas Malls and Hyundai Department Store - a comprehensive array of dining and shopping options for day and night",
@@ -581,6 +617,8 @@
   {
     "centre_name": "Q Sentral",
     "brand": "QSE",
+    "city": "Kuala Lumpur",
+    "country": "Malaysia",
     "amenities": [
       "Iconic landmark building with Multimedia Super Corridor (MSC) compliance",
       "Considered a Green Building, Q Sentral was designed by the award-winning MRCB Group and became the World Gold Winner 2014 in the Sustainable Development category",
@@ -615,6 +653,8 @@
   {
     "centre_name": "Axiata Tower",
     "brand": "QU7",
+    "city": "Kuala Lumpur",
+    "country": "Malaysia",
     "amenities": [
       "First private building in KL Sentral to be awarded Multimedia Super Corridor (MSC) status",
       "Best corporate building award 2010 for office development category",
@@ -648,6 +688,8 @@
   {
     "centre_name": "Singapore Land Tower",
     "brand": "SLT",
+    "city": "Singapore",
+    "country": "Singapore",
     "amenities": [
       "One of the pioneer buildings in the heart of Singapore’s Central Business District, Raffles Place",
       "Home to bluechip multinational companies",
@@ -682,6 +724,8 @@
   {
     "centre_name": "Sahid Sudirman Center",
     "brand": "SSC",
+    "city": "Jakarta",
+    "country": "Indonesia",
     "amenities": [
       "Tallest building in Jakarta at 258 meters",
       "Stunningly elegant, clad in glass and aluminum curtain wall",
@@ -714,6 +758,8 @@
   {
     "centre_name": "Sunshine Financial Center",
     "brand": "SUN",
+    "city": "Beijing",
+    "country": "China",
     "amenities": [
       "International Grade A Office Facilities",
       "Centrally located in the heart of the business district; premium location.",
@@ -750,6 +796,8 @@
   {
     "centre_name": "Shanghai World Financial Center",
     "brand": "SWF",
+    "city": "Shanghai",
+    "country": "China",
     "description": "With CEO SUITE's largest location on its 28th floor, this 101-storey business landmark was designed to be a city-within-a-city. The world's second largest hotel, the elegant Park Hyatt Shanghai, offers views of the sprawling skyline or the Huangpu River and is complimented by spectacular observation decks, a spa, media center, shopping malls and 70 storeys dedicated for serviced office space. Inside our office space, timeless feng shui elements are employed in order to optimize business success.",
     "amenities": [
       "101 storeys",
@@ -781,6 +829,8 @@
   {
     "centre_name": "Vietcombank Tower",
     "brand": "VCB",
+    "city": "Ho Chi Minh City",
+    "country": "Vietnam",
     "amenities": [
       "International Grade A Office Facilities",
       "Centrally located in the heart of the business district; premium location.",

@@ -132,7 +132,11 @@ Admin workflow: update `KB - List of Centres.json` (and documents), run `docker 
      short queries they took all five RAG slots and pushed the real answer out.
    - `CHUNKER_VERSION` is part of the knowledge base hash: bump it when chunking changes, so the next start
      reloads the chunks (then embed them).
-   - The centres JSON becomes one chunk per centre with every field.
+   - The centres JSON becomes one chunk per centre with every field. Each centre carries `city` and `country` (they match the flow's city lists,
+     TEST-CS-11b). After the centre chunks come one chunk per city with the hours of all its centres (and the
+     city's hours stated once when they are the same) and one overview of hours by city (CHUNKER_VERSION 3,
+     2026-12-01): a city question such as "what time do you open in Jakarta?" found one centre chunk and the answer
+     gave that centre's hours as an example.
    - `KB - Pricing Table.xlsx` cannot be parsed here; its existing chunks are reused from the database.
    - A warning is logged when a second flow with the same name exists for the tenant.
 
@@ -203,7 +207,7 @@ If an Indonesian summary (`[Laporan Masalah ke Perusahaan]`) still appears, the 
 | `tests/api/flow-cs-support.test.ts` (`TEST-CS-01`..`23`) | Flow shape (start -> city -> card and start -> FAQ -> topic -> answer, FAQ button first, no loops, no back buttons, no duplicates, no dead buttons, no `,` or `|` in buttons), centre cards against the KB (address, phone, hours, map link, email, convenience, amenities, description), FAQ topics against the official FAQ file, answer cards against `faq-answer-cards.md` (no casual phrases), typed FAQ questions, free-text questions per centre and per city (AI on and off), centre-less questions, no WhatsApp |
 | `tests/api/dynamic-handoff.test.ts` (`TEST-DH-01`..`17`) | Centre lookup, handoff replies per centre / city, handoff buttons open intents of the CS flow |
 | `tests/api/kb-consistency.test.ts` (`TEST-KB-10`..`15`) | No duplicated names/phrases, centre vs city routing, WordPress export de-duplication, L2 documents match the JSON, no WhatsApp in documents |
-| `tests/api/sync-knowledge.test.ts` (`TEST-KB-01`..`08`) | Centres JSON chunks, superseded sources, RAG isolation columns, no centre manager names, no empty or heading-only chunks, no lost text, headings on continuation chunks, `CHUNKER_VERSION` in the KB hash, dry-run plan, Dockerfile/compose wiring |
+| `tests/api/sync-knowledge.test.ts` (`TEST-KB-01`..`08`) | Centres JSON chunks, city hours chunks, superseded sources, RAG isolation columns, no centre manager names, no empty or heading-only chunks, no lost text, headings on continuation chunks, `CHUNKER_VERSION` in the KB hash, dry-run plan, Dockerfile/compose wiring |
 | `tests/api/widget-contact-submit.test.ts` | Report summary language resolution |
 | `tests/api/widget-message.test.ts` (`TEST-AI-F05`, `F06`) | `fixedReply` intents skip the AI when typed; the AI-off default reply follows the flow language |
 

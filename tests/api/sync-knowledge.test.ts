@@ -14,12 +14,15 @@ const centres: any[] = JSON.parse(fs.readFileSync(centresPath, 'utf8'));
 describe('Docker knowledge sync (scripts/docker/sync-knowledge.js)', () => {
   it('TEST-KB-01 Every KB centre becomes a chunk carrying address, phone, email and hours', () => {
     const chunks: string[] = lib.chunksFromCentresJson(fs.readFileSync(centresPath, 'utf8'));
-    expect(chunks.length).toBe(centres.length);
+    const cities = new Set(centres.map((c) => c.city));
+    // One chunk per centre, then one per city and the overview by city
+    expect(chunks.length).toBe(centres.length + cities.size + 1);
 
     centres.forEach((c, i) => {
       const chunk = chunks[i];
       const ci = c.contact_information;
       expect(chunk).toContain(c.centre_name);
+      expect(chunk).toContain(`- **City**: ${c.city}`);
       expect(chunk).toContain(c.brand);
       expect(chunk).toContain(ci.phone);
       expect(chunk).toContain(ci.email);
@@ -29,6 +32,43 @@ describe('Docker knowledge sync (scripts/docker/sync-knowledge.js)', () => {
       for (const x of c.convenience || []) expect(chunk).toContain(x);
       for (const x of c.amenities || []) expect(chunk).toContain(x);
     });
+  });
+
+  // "What time do you open in Jakarta?" retrieved one centre chunk, and the answer gave that centre's hours as an
+  // example. A chunk per city states the hours of all its centres.
+  it('TEST-KB-01b Every city gets one chunk with the hours of all its centres, plus an overview by city', () => {
+    const chunks: string[] = lib.chunksFromCentresJson(fs.readFileSync(centresPath, 'utf8'));
+    for (const c of centres) {
+      expect(typeof c.city, c.centre_name).toBe('string');
+      expect(typeof c.country, c.centre_name).toBe('string');
+    }
+    const byCity = new Map<string, any[]>();
+    for (const c of centres) byCity.set(c.city, [...(byCity.get(c.city) || []), c]);
+
+    byCity.forEach((list, city) => {
+      const chunk = chunks.find((t) => new RegExp(`^## Operating hours of CEO SUITE centres in ${city}(,|$)`, 'm').test(t));
+      expect(chunk, city).toBeDefined();
+      for (const c of list) {
+        const oh = c.operating_hours;
+        expect(chunk).toContain(`- ${c.centre_name} (${c.brand}): ${oh.opening_time} - ${oh.closing_time} (${oh.timezone})`);
+      }
+      const hours = new Set(list.map((c) => `${c.operating_hours.opening_time}-${c.operating_hours.closing_time}`));
+      if (hours.size === 1) {
+        const oh = list[0].operating_hours;
+        const s = list.length === 1 ? 's' : '';
+        expect(chunk).toContain(`open${s} at ${oh.opening_time} and close${s} at ${oh.closing_time}`);
+      }
+    });
+
+    const overview = chunks.find((t) => t.includes('## Operating hours of all CEO SUITE centres by city'));
+    expect(overview).toBeDefined();
+    byCity.forEach((list, city) => expect(overview).toContain(`- ${city}`));
+
+    // Jakarta and Singapore, the cities in the bug report
+    const jakarta = chunks.find((t) => t.includes('## Operating hours of CEO SUITE centres in Jakarta'));
+    expect(jakarta).toContain('Jakarta has 4 CEO SUITE centres. All of them open at 08:30 and close at 17:30');
+    const singapore = chunks.find((t) => t.includes('## Operating hours of CEO SUITE centres in Singapore'));
+    expect(singapore).toContain('Singapore has 2 CEO SUITE centres. All of them open at 09:00 and close at 18:00');
   });
 
   it('TEST-KB-02 Truncated or empty map links from the KB are not indexed', () => {
