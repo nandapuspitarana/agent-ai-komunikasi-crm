@@ -75,7 +75,7 @@ function getDescription(content, file, metaName) {
 
 // Bump when chunkMarkdown / chunksFromCentresJson change what they produce: sync-knowledge.js mixes it into the
 // knowledge base hash, so the next start-up reloads (and the proxy re-embeds) the chunks.
-const CHUNKER_VERSION = 2;
+const CHUNKER_VERSION = 3;
 
 const HEADING = /^#{1,6}\s/;
 // Characters of real text: heading lines and markdown punctuation do not count
@@ -208,14 +208,68 @@ function parseXmlLocations(xmlContent, opts = {}) {
 const stripMdLinks = t => String(t || '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim();
 const usableUrl = u => /^https?:\/\//.test(u || '') && !/\.\.\.$/.test(u);
 
+const hoursOf = oh => (oh && oh.opening_time && oh.closing_time ? `${oh.opening_time} - ${oh.closing_time}` : '');
+
+// Per city: every centre with its hours, and the city's hours stated once when all its centres share them.
+// Without it a city question ("what time do you open in Jakarta?") retrieved one centre chunk and the answer
+// presented that centre's hours as an example.
+function cityChunks(centres, header) {
+  const cities = [];
+  for (const c of centres) {
+    if (!c.city) continue;
+    let city = cities.find(x => x.name === c.city);
+    if (!city) cities.push(city = { name: c.city, country: c.country, centres: [] });
+    city.centres.push(c);
+  }
+  const shared = city => {
+    const hours = new Set(city.centres.map(c => `${hoursOf(c.operating_hours)}|${(c.operating_hours || {}).timezone || ''}`));
+    return hours.size === 1 && hoursOf(city.centres[0].operating_hours) ? city.centres[0].operating_hours : null;
+  };
+  const place = city => (city.country && city.country !== city.name ? `${city.name}, ${city.country}` : city.name);
+  const count = n => (n === 1 ? '1 CEO SUITE centre' : `${n} CEO SUITE centres`);
+
+  const perCity = cities.map(city => {
+    const oh = shared(city);
+    const lines = [header, '', `## Operating hours of CEO SUITE centres in ${place(city)}`,
+      'Opening and closing times (jam buka, jam tutup, jam operasional).'];
+    if (oh) {
+      lines.push(`${city.name} has ${count(city.centres.length)}. ${city.centres.length === 1 ? 'It opens' : 'All of them open'} at ` +
+        `${oh.opening_time} and close${city.centres.length === 1 ? 's' : ''} at ${oh.closing_time}, local time` +
+        `${oh.timezone ? ` (${oh.timezone})` : ''}. These are the official hours of every ${city.name} centre.`);
+    } else {
+      lines.push(`${city.name} has ${count(city.centres.length)}. Their hours differ, so they are listed per centre.`);
+    }
+    lines.push('', `### Centres in ${city.name}`);
+    for (const c of city.centres) {
+      const h = hoursOf(c.operating_hours);
+      const tz = (c.operating_hours || {}).timezone;
+      lines.push(`- ${c.centre_name} (${c.brand})${h ? `: ${h}${tz ? ` (${tz})` : ''}` : ''}`);
+    }
+    return lines.join('\n');
+  });
+
+  const overview = [header, '', '## Operating hours of all CEO SUITE centres by city',
+    'Opening and closing times per city (jam buka dan jam tutup per kota).', ''];
+  for (const city of cities) {
+    const oh = shared(city);
+    overview.push(oh
+      ? `- ${place(city)}: ${hoursOf(oh)}${oh.timezone ? ` (${oh.timezone})` : ''}${city.centres.length === 1 ? ', 1 centre' : `, all ${city.centres.length} centres`}`
+      : `- ${place(city)}: ${city.centres.map(c => `${c.centre_name} ${hoursOf(c.operating_hours)}`).join('; ')}`);
+  }
+  return cities.length ? [...perCity, overview.join('\n')] : [];
+}
+
 // One chunk per centre, every KB field included, so retrieval can answer address / hours / email / map link.
+// Then one chunk per city and an overview by city (cityChunks), after the centre chunks.
 function chunksFromCentresJson(jsonText) {
   const centres = JSON.parse(jsonText);
   const metaName = getMetaName(CENTRES_JSON);
-  return centres.map(c => {
+  const header = `[Document: ${metaName} | Category: Centres]`;
+  const centreChunks = centres.map(c => {
     const ci = c.contact_information || {};
     const oh = c.operating_hours || {};
-    const lines = [`[Document: ${metaName} | Category: Centres]`, '', `## Centre: ${c.centre_name} (${c.brand})`];
+    const lines = [header, '', `## Centre: ${c.centre_name} (${c.brand})`];
+    if (c.city) lines.push(`- **City**: ${c.country && c.country !== c.city ? `${c.city}, ${c.country}` : c.city}`);
     if (ci.address) lines.push(`- **Address**: ${stripMdLinks(ci.address)}`);
     if (usableUrl(ci.location_url)) lines.push(`- **Location map link**: ${ci.location_url}`);
     if (ci.phone) lines.push(`- **Phone**: ${ci.phone}`);
@@ -234,6 +288,7 @@ function chunksFromCentresJson(jsonText) {
     }
     return lines.join('\n');
   });
+  return [...centreChunks, ...cityChunks(centres, header)];
 }
 
 // The AI proxy's RAG isolation migration (ai-agent-proxy migrations/002_rag_isolation.sql) adds these columns.

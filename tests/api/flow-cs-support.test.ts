@@ -270,6 +270,10 @@ describe('CEO SUITE Customer Service & Support Flow Integrity', () => {
       expect(kb.map((c) => c.brand).filter((b) => !brandToCentre[b])).toEqual([]);
     });
 
+    it('TEST-CS-11b The city of every KB centre is the city its card is listed under in the flow', () => {
+      expect(kb.filter((c) => c.city !== brandToCity[c.brand]).map((c) => `${c.brand}: ${c.city}`)).toEqual([]);
+    });
+
     it('TEST-CS-12 Centre cards show the opening and closing hours from the KB', () => {
       const failures: string[] = [];
       for (const c of kb) {
