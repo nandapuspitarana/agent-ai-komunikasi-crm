@@ -18,6 +18,7 @@ import {
   detectCityInText,
   resolveDynamicHandoff,
 } from '@/lib/centres-directory';
+import { buildVisitorContext, findMemberCentre } from '@/lib/visitor-centre-context';
 
 import { prisma } from '@/lib/prisma';
 import {
@@ -708,29 +709,25 @@ export async function POST(req: NextRequest) {
     finalCustomInstructions += `\n\n[IMPORTANT UI FORMATTING RULE]\nIf you read options or locations from your knowledge base that contain a pipe character (e.g. 'Bangkok|Bangkok Private Office'), DO NOT output the pipe or the value after it. ONLY output the friendly label before the pipe (e.g. 'Bangkok'). Never output 'Label|Value' in your response.`;
 
     // Inject User Profile & Memorized Centre Context so the AI Agent Proxy can answer dynamically
+    // Only the host app's centre / workspace / email_center is the visitor's own centre; a centre named in the
+    // message or opened from a card is one they ask about (src/lib/visitor-centre-context.ts).
     const resolvedCentreInfo = findCentre(effectiveCentre);
-    if (effectiveCentre || effectiveCity || finalVisitorName || finalVisitorCompany || requestWorkspace) {
-      finalCustomInstructions += `\n\n[USER PROFILE & MEMORIZED CENTRE CONTEXT]\n` +
-        (finalVisitorName ? `• Visitor Name: ${finalVisitorName}\n` : '') +
-        (finalVisitorCompany ? `• Company: ${finalVisitorCompany}\n` : '') +
-        (finalVisitorEmail ? `• Email: ${finalVisitorEmail}\n` : '') +
-        (effectiveCity ? `• City / Location: ${effectiveCity}\n` : '') +
-        (effectiveCentre ? `• Workspace Centre: ${effectiveCentre}\n` : '') +
-        (requestWorkspace ? `• Active Workspace: ${requestWorkspace}\n` : '');
-
-      if (resolvedCentreInfo) {
-        finalCustomInstructions +=
-          `• Centre Front Desk Phone: ${resolvedCentreInfo.phone}\n` +
-          `• Centre Email: ${resolvedCentreInfo.email}\n` +
-          `• Centre Operating Hours: ${resolvedCentreInfo.hours}\n` +
-          `• Centre Address: ${resolvedCentreInfo.address}\n`;
-      }
-      finalCustomInstructions += `\nGUIDANCE FOR AI CONVERSATION:\n` +
-        `- When answering, personalize your responses to their workspace centre (${effectiveCentre || effectiveCity || 'their centre'}) whenever relevant.\n` +
-        `- If the user inquires about centre facilities, operating hours, reception, or urgent assistance, reference their specific centre details above.\n` +
-        `- Address the user respectfully by name if known.\n` +
-        `- Maintain a warm, highly professional, executive concierge demeanor.`;
-    }
+    const memberCentre = findMemberCentre({
+      requestCentre,
+      requestWorkspace,
+      emailCenter,
+      storedWorkspace: typeof visitorMeta.workspace === 'string' ? visitorMeta.workspace : null,
+      storedEmailCenter: typeof visitorMeta.emailCenter === 'string' ? visitorMeta.emailCenter : null,
+    });
+    finalCustomInstructions += buildVisitorContext({
+      memberCentre,
+      askedCentre: effectiveCentre,
+      city: effectiveCity,
+      visitorName: finalVisitorName,
+      visitorEmail: finalVisitorEmail,
+      visitorCompany: finalVisitorCompany,
+      workspace: requestWorkspace || null,
+    });
 
     // Build full prompt with context (We only need the system prompt, AI proxy handles history natively)
     const effectiveEmailForPrompt = emailCenter || tenant.fallbackEmail;
