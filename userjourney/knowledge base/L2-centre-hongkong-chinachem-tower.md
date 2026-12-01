@@ -30,7 +30,7 @@ Potential workspace products to verify for this centre:
 Confirm facilities from approved centre data before promising them. Common facilities to verify include reception, business lounge, pantry, printing, phone booth, breakout area, mail handling, call handling, storage and administrative support.
 
 ## Access Hours
-Do not promise 24/7 access or after-hours access unless confirmed by the client's package, building policy and approved centre rules. State that reception and access hours may vary by centre, membership type and building security policy.
+Do not promise 24/7 access or after-hours access unless confirmed by the client's package, building policy and approved centre rules.
 
 ## Security
 Confirm security arrangements before answering. Typical items to verify include visitor registration, access cards, building pass requirements, CCTV, lift access, ID checks and after-hours procedures.
