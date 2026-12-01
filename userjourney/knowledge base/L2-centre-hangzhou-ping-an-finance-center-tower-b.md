@@ -74,7 +74,6 @@ Confirm facilities from approved centre data before promising them. Verified fac
 - Official Hangzhou contact for confirmation: +86 21 2052 0666 / [email protected].
 - Do not describe business hours as access hours. Business hours mean staff are present in the centre; office-client access may continue outside staffed hours.
 - Do not promise visitor access, meeting-room access or coworking access outside business hours unless confirmed by the client's package, building policy and approved centre rules.
-- State that staffed hours and access arrangements may vary by holidays, membership type, building security policy and centre rules.
 - For tours, meeting-room bookings and visitor arrival, confirm the available appointment time with the centre team before confirming to the user.
 
 ## Security
