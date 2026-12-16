@@ -5,6 +5,13 @@ node_modules/
 
 # testing
 coverage/
+# Playwright output: rewritten on every run (playwright.config.ts outputDir, tests/e2e/helpers.ts SCREENSHOTS_DIR)
+/tests/e2e/test-results/
+/tests/e2e/screenshots/
+/playwright-report/
+
+# python bytecode (scripts/maintenance)
+__pycache__/
 
 # next.js
 .next/
