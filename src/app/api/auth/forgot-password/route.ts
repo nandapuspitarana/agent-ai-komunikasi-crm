@@ -3,6 +3,7 @@ import { randomBytes } from 'crypto';
 import { logPasswordResetRequested } from '@/lib/audit-logger';
 
 import { prisma } from '@/lib/prisma';
+import { findUserByLoginEmail } from '@/lib/login-email';
 
 // POST /api/auth/forgot-password - Request password reset
 export async function POST(request: NextRequest) {
@@ -18,9 +19,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Find user
-    const user = await prisma.user.findUnique({
-      where: { email },
-    });
+    const user = await findUserByLoginEmail(email);
 
     // Always return success to prevent email enumeration
     if (!user) {

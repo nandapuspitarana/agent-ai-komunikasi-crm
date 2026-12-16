@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import { logUserLogin } from '@/lib/audit-logger';
 
 import { prisma } from '@/lib/prisma';
+import { findUserByLoginEmail } from '@/lib/login-email';
 
 export const authConfig = {
   pages: {
@@ -56,10 +57,7 @@ export const authConfig = {
           return null;
         }
 
-        const user = await prisma.user.findUnique({
-          where: { email },
-          include: { tenant: true },
-        });
+        const user = await findUserByLoginEmail(email);
 
         if (!user || !user.isActive) {
           return null;
