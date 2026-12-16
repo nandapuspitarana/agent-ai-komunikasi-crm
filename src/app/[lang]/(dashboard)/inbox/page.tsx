@@ -13,6 +13,7 @@ import { ConversationListSkeleton, ThreadSkeleton, VisitorPanelSkeleton } from '
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useTranslation } from '@/lib/i18n/I18nContext';
 import { messagePreview } from '@/lib/message-preview';
+import { sanitizeMessageHtml } from '@/lib/sanitize-message-html';
 import {
   countByCategory,
   parseCategoryFilter,
@@ -905,7 +906,7 @@ export default function InboxPage() {
                           )}
                           <div
                             className="text-sm leading-relaxed whitespace-pre-wrap break-words chat-html-content"
-                            dangerouslySetInnerHTML={{ __html: msg.text }}
+                            dangerouslySetInnerHTML={{ __html: sanitizeMessageHtml(msg.text) }}
                           />
                           <p className={`text-xs mt-1 tabular-nums ${isAgent ? 'text-brand-bg' : 'text-slate-400'}`}>
                             {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

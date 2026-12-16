@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useState, useSyncExternalStore } from 'react';
 import { Send, Bot, User, MoreVertical, UserCheck, Loader2, PhoneCall, RotateCcw, Mail, X } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/I18nContext';
+import { sanitizeWidgetHtml } from '@/lib/sanitize-message-html';
 
 export type MessageSender = 'user' | 'bot' | 'agent' | 'system';
 export type SessionStatus = 'bot' | 'agent' | 'queue' | 'connecting' | 'closed';
@@ -84,6 +85,13 @@ export interface ChatUIProps {
   hideHeaderMoreOptions?: boolean;
 }
 
+const noopSubscribe = () => () => {};
+
+/** False on the server and during hydration, true afterwards. */
+function useHydrated(): boolean {
+  return useSyncExternalStore(noopSubscribe, () => true, () => false);
+}
+
 export function ChatUI({
   messages,
   isTyping,
@@ -112,6 +120,9 @@ export function ChatUI({
 }: ChatUIProps) {
   const { t } = useTranslation();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  // Message HTML can only be sanitized with a DOM; render it after hydration so the server
+  // and the first client render agree.
+  const hydrated = useHydrated();
 
   const isId = (config.language || '').toLowerCase().startsWith('id');
   const isEn = !isId;
@@ -159,6 +170,66 @@ export function ChatUI({
     if (inputValue.trim() && !isTyping) {
       onSendMessage(inputValue);
     }
+  };
+
+  // Bot HTML is sanitized (sanitizeWidgetHtml), so its inline handlers never run; the known
+  // ones arrive as data attributes and are handled here instead.
+  const handleHtmlClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as Element;
+
+    const quickReply = target.closest<HTMLElement>('[data-quick-reply]');
+    if (quickReply && e.currentTarget.contains(quickReply)) {
+      e.preventDefault();
+      if (status === 'closed') return;
+      const text = quickReply.dataset.quickReply ?? '';
+      if (text) onSendMessage(text, quickReply.dataset.quickReplyLabel || undefined);
+      return;
+    }
+
+    const formSubmit = target.closest<HTMLElement>('[data-form-submit-url]');
+    if (formSubmit && e.currentTarget.contains(formSubmit)) {
+      e.preventDefault();
+      const card = formSubmit.closest('.form-card') ?? e.currentTarget;
+      const byName = formSubmit.dataset.formKeys === 'name';
+      const payload: Record<string, string> = {};
+      card.querySelectorAll('input').forEach((el) => {
+        payload[(byName && el.name) || el.placeholder || el.type] = el.value;
+      });
+      // ChatWindow listens for this and posts it through /api/widget/form-proxy.
+      window.postMessage({ type: 'widget_form_submit', url: formSubmit.dataset.formSubmitUrl, payload }, '*');
+    }
+  };
+
+  const handleHtmlSubmit = (e: React.FormEvent<HTMLDivElement>) => {
+    const form = e.target as HTMLFormElement;
+    // A message form must never navigate the widget.
+    e.preventDefault();
+    const webhook = form.dataset?.formWebhook;
+    if (!webhook) return;
+
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
+    const resetButton = () => {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Submit';
+      }
+    };
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+    }
+    const data = Object.fromEntries(new FormData(form));
+    fetch(webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(() => {
+        alert('Thanks, your details were sent.');
+        form.reset();
+        resetButton();
+      })
+      .catch((err) => {
+        console.error(err);
+        alert('Sorry, we could not send your details. Please try again.');
+        resetButton();
+      });
   };
 
   const handleContactSubmit = async (e: React.FormEvent) => {
@@ -455,7 +526,9 @@ export function ChatUI({
                     ) : (
                       <div 
                         className="leading-relaxed prose prose-sm max-w-none prose-p:my-1 prose-a:text-brand widget-html-content"
-                        dangerouslySetInnerHTML={{ __html: msg.text }} 
+                        onClick={handleHtmlClick}
+                        onSubmit={handleHtmlSubmit}
+                        dangerouslySetInnerHTML={{ __html: hydrated ? sanitizeWidgetHtml(msg.text) : '' }}
                       />
                     )}
                   </div>
