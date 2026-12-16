@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Search, Filter } from 'lucide-react';
 import VisitorStatsCards from '@/components/visitors/VisitorStatsCards';
 import VisitorTable from '@/components/visitors/VisitorTable';
@@ -35,7 +35,11 @@ export default function VisitorsPage() {
     fetchVisitors();
   }, [debouncedSearch, classification, minScore]);
 
+  // Filters can change faster than the API answers: only the latest request may update the table.
+  const requestSeq = useRef(0);
+
   const fetchVisitors = async () => {
+    const seq = ++requestSeq.current;
     setLoading(true);
     try {
       const query = new URLSearchParams();
@@ -44,15 +48,17 @@ export default function VisitorsPage() {
       if (minScore) query.append('minScore', minScore);
 
       const res = await fetch(`/api/visitors?${query.toString()}`);
+      if (seq !== requestSeq.current) return;
       if (res.ok) {
         const json = await res.json();
+        if (seq !== requestSeq.current) return;
         setData(json.data || []);
         if (json.stats) setStats(json.stats);
       }
     } catch (err) {
       console.error('Failed to fetch visitors', err);
     } finally {
-      setLoading(false);
+      if (seq === requestSeq.current) setLoading(false);
     }
   };
 

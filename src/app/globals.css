@@ -1,11 +1,63 @@
 @import "tailwindcss";
+/* Enter/exit utilities (animate-in, fade-in, slide-in-from-*, zoom-in-*) used across the dashboard. */
+@import "tw-animate-css";
+
 @theme {
   --color-brand: #6F2D2D;
   --color-brand-hover: #5c2424;
   --color-brand-light: #8f3a3a;
   --color-brand-bg: #6f2d2d1a;
+
+  /* One easing for the whole dashboard: quick start, soft landing. */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-page-in: page-in 220ms var(--ease-smooth) both;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+  }
 }
+
 body {
   background-color: #f8fafc;
   color: #0f172a;
+}
+
+/* Skeleton placeholder: a soft moving highlight instead of a hard pulse. */
+.skeleton {
+  background-color: rgb(226 232 240 / 0.7);
+  background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.65) 50%, transparent 100%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: var(--animate-shimmer);
+}
+
+/* Thin, unobtrusive scrollbars for the dashboard's scrolling panes. */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(203 213 225) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Indeterminate progress bar (e.g. a table refreshing its results). */
+@keyframes table-progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
 }

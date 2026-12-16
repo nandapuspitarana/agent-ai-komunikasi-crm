@@ -7,7 +7,8 @@
     "home": "Beranda",
     "back": "Kembali",
     "send": "Kirim",
-    "close": "Tutup"
+    "close": "Tutup",
+    "loading": "Memuat..."
   },
   "sidebar": {
     "overview": "Ikhtisar",
@@ -165,7 +166,13 @@
     "active": "Aktif",
     "handledBy": "Ditangani oleh:",
     "waitingForAgent": "Menunggu Agen",
-    "omniInbox": "Omni-Kotak Masuk"
+    "omniInbox": "Omni-Kotak Masuk",
+    "newMessages": "Pesan baru",
+    "sendFailed": "Pesan belum terkirim. Periksa koneksi lalu coba lagi.",
+    "dismiss": "Tutup",
+    "savedReplies": "Balasan tersimpan",
+    "showLeadInfo": "Tampilkan info prospek",
+    "hideLeadInfo": "Sembunyikan info prospek"
   },
   "settings": {
     "selectFlow": "Pilih Agen AI (Alur) mana yang akan membalas pesan masuk.",

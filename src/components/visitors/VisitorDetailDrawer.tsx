@@ -3,6 +3,7 @@ import { X, User, MapPin, Globe, Clock, MessageSquare, ExternalLink } from 'luci
 import ClassificationBadge from './ClassificationBadge';
 import LeadScoreBadge from './LeadScoreBadge';
 import { useTranslation } from '@/lib/i18n/I18nContext';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 interface VisitorDetailDrawerProps {
   visitorId: string | null;
@@ -15,6 +16,21 @@ export default function VisitorDetailDrawer({ visitorId, isOpen, onClose }: Visi
   const [visitor, setVisitor] = React.useState<any>(null);
   const [sessions, setSessions] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(false);
+  // Stays mounted after isOpen turns false until the slide-out animation has finished.
+  const [rendered, setRendered] = React.useState(isOpen);
+
+  React.useEffect(() => {
+    if (isOpen) setRendered(true);
+  }, [isOpen]);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   React.useEffect(() => {
     if (isOpen && visitorId) {
@@ -24,6 +40,8 @@ export default function VisitorDetailDrawer({ visitorId, isOpen, onClose }: Visi
 
   const fetchVisitorDetail = async (id: string) => {
     setLoading(true);
+    // Never show the previous visitor's details while the next one loads.
+    setVisitor((current: any) => (current?.id === id ? current : null));
     try {
       const res = await fetch(`/api/visitors/${id}`);
       if (res.ok) {
@@ -38,12 +56,23 @@ export default function VisitorDetailDrawer({ visitorId, isOpen, onClose }: Visi
     }
   };
 
-  if (!isOpen) return null;
+  if (!rendered) return null;
 
   return (
     <>
-      <div className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-40" onClick={onClose} />
-      <div className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'} flex flex-col`}>
+      <div
+        className={`fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-40 duration-300 ${isOpen ? 'animate-in fade-in' : 'animate-out fade-out fill-mode-forwards'}`}
+        onClick={onClose}
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('visitors', 'visitorDetails')}
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget && !isOpen) setRendered(false);
+        }}
+        className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 flex flex-col duration-300 ease-smooth ${isOpen ? 'animate-in slide-in-from-right' : 'animate-out slide-out-to-right fill-mode-forwards'}`}
+      >
         
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
@@ -51,17 +80,34 @@ export default function VisitorDetailDrawer({ visitorId, isOpen, onClose }: Visi
             <User size={20} className="text-brand" />
             {t('visitors', 'visitorDetails')}
           </h2>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-full transition-colors">
+          <button onClick={onClose} aria-label={t('common', 'close')} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-full transition-colors">
             <X size={20} />
           </button>
         </div>
 
         {loading || !visitor ? (
-          <div className="flex-1 flex items-center justify-center">
-            <div className="inline-block w-8 h-8 border-4 border-slate-200 border-t-brand rounded-full animate-spin"></div>
+          <div className="flex-1 p-6 space-y-6" aria-busy="true">
+            <div className="flex justify-between">
+              <div className="space-y-2">
+                <Skeleton className="h-7 w-44" />
+                <Skeleton className="h-3.5 w-36" />
+                <Skeleton className="h-3 w-28" />
+              </div>
+              <Skeleton className="h-6 w-20 rounded-full" />
+            </div>
+            <Skeleton className="h-20 w-full rounded-xl" />
+            <div className="grid grid-cols-2 gap-4">
+              <Skeleton className="h-16 rounded-xl" />
+              <Skeleton className="h-16 rounded-xl" />
+            </div>
+            <div className="space-y-3">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-14 w-full rounded-lg" />
+              <Skeleton className="h-14 w-full rounded-lg" />
+            </div>
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto p-6 space-y-8">
+          <div className="flex-1 overflow-y-auto p-6 space-y-8 scroll-thin animate-in fade-in duration-200">
             
             {/* Top Stats Profile */}
             <div>

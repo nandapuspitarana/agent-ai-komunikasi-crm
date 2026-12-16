@@ -6,6 +6,7 @@ export const dynamic = 'force-dynamic';
 
 
 
+import { Skeleton } from '@/components/ui/Skeleton';
 import { useState, useEffect } from 'react';
 
 import { 
@@ -374,11 +375,7 @@ export default function DashboardOverview() {
 
           {isLoading ? (
 
-            <div className="flex justify-center items-center h-64 text-slate-400">
-
-              <Loader2 className="animate-spin w-8 h-8 mr-3 text-brand-light" /> {t('dashboard', 'loadingStats')}
-
-            </div>
+            <div role="status" aria-live="polite"><span className="sr-only">{t('dashboard', 'loadingStats')}</span><div className="grid grid-cols-1 md:grid-cols-3 gap-6" aria-hidden="true">{Array.from({ length: 6 }).map((_, i) => (<div key={i} className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4"><div className="flex justify-between"><Skeleton className="h-10 w-10 rounded-xl" /><Skeleton className="h-4 w-12" /></div><Skeleton className="h-3.5 w-28" /><Skeleton className="h-7 w-16" /></div>))}</div></div>
 
           ) : (
 

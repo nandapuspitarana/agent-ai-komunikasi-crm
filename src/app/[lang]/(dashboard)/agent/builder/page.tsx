@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Save, FileText, Link as LinkIcon, Settings, Globe, HelpCircle, Plus, Trash2, ArrowLeft, Send, Bot, User, RotateCcw, GitMerge, List, MessageSquare, LayoutList, FormInput, ExternalLink, Cpu, ChevronRight, ChevronLeft, Code, Download, Upload } from 'lucide-react';
 import Link from 'next/link';
+import { localizedHref } from '@/lib/dashboard-nav';
 import { ReactFlow, Background, Controls, MiniMap, useNodesState, useEdgesState, BackgroundVariant, addEdge, Handle, Position, applyNodeChanges, NodeChange } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { MessageNode } from '@/components/flow-nodes/MessageNode';
@@ -124,7 +125,7 @@ const generateUUID = () => {
 };
 
 function AgentBuilderContent() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const searchParams = useSearchParams();
   const flowIdParam = searchParams?.get('id') || null;
 
@@ -636,7 +637,7 @@ function AgentBuilderContent() {
       {/* Header Toolbar */}
       <div className="h-16 border-b border-slate-200 bg-white flex items-center justify-between px-6 shadow-sm flex-shrink-0 z-20">
         <div className="flex items-center gap-4">
-          <Link href="/agent" className="p-2 -ml-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors">
+          <Link href={localizedHref(locale, '/agent')} className="p-2 -ml-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors">
             <ArrowLeft size={20} />
           </Link>
           <div>

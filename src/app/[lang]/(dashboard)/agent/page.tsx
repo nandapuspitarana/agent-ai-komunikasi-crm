@@ -6,11 +6,14 @@ import React, { useState, useEffect } from 'react';
 import { Bot, Plus, Search, MoreVertical, Edit2, Trash2, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useTranslation } from '@/lib/i18n/I18nContext';
+import { localizedHref } from '@/lib/dashboard-nav';
 
 export default function AgentsListPage() {
   const [agents, setAgents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const { locale } = useTranslation();
 
   useEffect(() => {
     fetchAgents();
@@ -96,7 +99,7 @@ export default function AgentsListPage() {
               <span>{importing ? 'Importing...' : 'Import JSON'}</span>
               <input type="file" accept=".json" className="hidden" onChange={handleImport} disabled={importing} />
             </label>
-            <Link href="/agent/builder" className="flex items-center justify-center gap-2 px-5 py-2.5 bg-brand text-white rounded-lg text-sm font-medium hover:bg-brand-hover transition-all shadow-md hover:shadow-lg">
+            <Link href={localizedHref(locale, '/agent/builder')} className="flex items-center justify-center gap-2 px-5 py-2.5 bg-brand text-white rounded-lg text-sm font-medium hover:bg-brand-hover transition-all shadow-md hover:shadow-lg">
               <Plus size={18} /> Create New Agent
             </Link>
           </div>
@@ -168,7 +171,7 @@ export default function AgentsListPage() {
                     <td className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         {/* Currently builder doesn't support ?id= mapping directly from URL natively in the snippet given, but we will pass it anyway */}
-                        <Link href={`/agent/builder?id=${agent.id}`} className="p-1.5 text-slate-400 hover:text-brand transition-colors" title="Edit Agent">
+                        <Link href={localizedHref(locale, `/agent/builder?id=${agent.id}`)} className="p-1.5 text-slate-400 hover:text-brand transition-colors" title="Edit Agent">
                           <Edit2 size={16} />
                         </Link>
                         <button onClick={() => handleDelete(agent.id)} className="p-1.5 text-slate-400 hover:text-red-600 transition-colors" title="Delete Agent">

@@ -7,7 +7,8 @@
     "home": "Home",
     "back": "Back",
     "send": "Send",
-    "close": "Close"
+    "close": "Close",
+    "loading": "Loading..."
   },
   "sidebar": {
     "overview": "Overview",
@@ -165,7 +166,13 @@
     "active": "Active",
     "handledBy": "Handled by:",
     "waitingForAgent": "Waiting for Agent",
-    "omniInbox": "Omni-Inbox"
+    "omniInbox": "Omni-Inbox",
+    "newMessages": "New messages",
+    "sendFailed": "Message not sent. Check your connection and try again.",
+    "dismiss": "Dismiss",
+    "savedReplies": "Saved replies",
+    "showLeadInfo": "Show lead info",
+    "hideLeadInfo": "Hide lead info"
   },
   "settings": {
     "selectFlow": "Select which AI Agent (Flow) will reply to incoming messages.",
