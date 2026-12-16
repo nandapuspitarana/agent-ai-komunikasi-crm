@@ -3,6 +3,7 @@ import { X, User, MapPin, Globe, Clock, MessageSquare, ExternalLink } from 'luci
 import ClassificationBadge from './ClassificationBadge';
 import LeadScoreBadge from './LeadScoreBadge';
 import { useTranslation } from '@/lib/i18n/I18nContext';
+import { formatVisitorTechnology } from '@/lib/visitor-list';
 import { Skeleton } from '@/components/ui/Skeleton';
 
 interface VisitorDetailDrawerProps {
@@ -168,7 +169,7 @@ export default function VisitorDetailDrawer({ visitorId, isOpen, onClose }: Visi
                 <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                   <Globe size={14} /> {t('visitors', 'technology')}
                 </h4>
-                <p className="text-sm font-medium text-slate-700">{visitor.browserName} on {visitor.os}</p>
+                <p className="text-sm font-medium text-slate-700">{formatVisitorTechnology(visitor.browserName, visitor.os, t('visitors', 'unknown'))}</p>
                 <p className="text-xs text-slate-500 capitalize">{visitor.deviceType}</p>
               </div>
             </div>

@@ -4,6 +4,7 @@ import { useSession } from 'next-auth/react';
 import { useState, useEffect } from 'react';
 import { Code, LayoutTemplate, Copy, CheckCircle2, Key } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/I18nContext';
+import { buildHtmlEmbedSnippet, buildWordPressPluginSnippet } from '@/lib/integration-snippets';
 
 export default function IntegrationPage() {
   const { t } = useTranslation();
@@ -20,49 +21,10 @@ export default function IntegrationPage() {
     }
   }, []);
 
-  const htmlScript = `<!-- Start of CeosuiteBOT Widget -->
-<script>
-  window.CRM_AGENT_CONFIG = {
-    tenantId: "${tenantId}",
-    apiUrl: "${baseUrl}"
-  };
-</script>
-<script src="${baseUrl}/widget.js" async></script>
-<!-- End of CeosuiteBOT Widget -->`;
+  const htmlScript = buildHtmlEmbedSnippet(tenantId, baseUrl);
 
-  const wpPluginCode = `<?php
-/**
- * Plugin Name: CeosuiteBOT Agent Widget
- * Description: Embeds the CeosuiteBOT AI Agent into your WordPress site.
- * Version: 1.0.0
- * Author: CeosuiteBOT
- */
-
-if ( ! defined( 'ABSPATH' ) ) exit;
-
-add_action('wp_footer', 'saas_crm_agent_inject_script');
-
-/*********
- * Injects the CeosuiteBOT widget script into the footer.
- *********/
-function saas_crm_agent_inject_script() {
-    $tenantId = esc_js(get_option('saas_crm_tenant_id', ''));
-    
-    if (empty($tenantId)) {
-        return; // Don't inject if no tenant ID is set
-    }
-
-    echo '<!-- Start of CeosuiteBOT Widget -->\\n';
-    echo '<script>\\n';
-    echo '  window.CRM_AGENT_CONFIG = {\\n';
-    echo '    tenantId: "' . $tenantId . '",\\n';
-    echo '    apiUrl: "${baseUrl}"\\n';
-    echo '  };\\n';
-    echo '</script>\\n';
-    echo '<script src="${baseUrl}/widget.js" async></script>\\n';
-    echo '<!-- End of CeosuiteBOT Widget -->\\n';
-}
-?>`;
+  // The tenant id is written into the plugin itself (see wp-plugin/saas-crm-agent.php), so it works on activation.
+  const wpPluginCode = buildWordPressPluginSnippet(tenantId, baseUrl);
 
   const copyToClipboard = (text: string, isWP: boolean) => {
     navigator.clipboard.writeText(text);

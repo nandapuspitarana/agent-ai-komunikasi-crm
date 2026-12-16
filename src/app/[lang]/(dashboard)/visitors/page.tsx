@@ -7,7 +7,9 @@ import { Search, Filter } from 'lucide-react';
 import VisitorStatsCards from '@/components/visitors/VisitorStatsCards';
 import VisitorTable from '@/components/visitors/VisitorTable';
 import VisitorDetailDrawer from '@/components/visitors/VisitorDetailDrawer';
+import VisitorPagination from '@/components/visitors/VisitorPagination';
 import { useTranslation } from '@/lib/i18n/I18nContext';
+import { VISITOR_PAGE_SIZE } from '@/lib/visitor-list';
 
 export default function VisitorsPage() {
   const { t } = useTranslation();
@@ -24,16 +26,26 @@ export default function VisitorsPage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedVisitorId, setSelectedVisitorId] = useState<string | null>(null);
 
+  // Paging: the API returns one page plus the total number of matching visitors.
+  const [page, setPage] = useState(1);
+  const [totalMatching, setTotalMatching] = useState(0);
+
   // Debounce search
   const [debouncedSearch, setDebouncedSearch] = useState('');
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search), 500);
+    // Nothing new to search for (e.g. on mount): do not touch the current page.
+    if (search === debouncedSearch) return;
+    // A new search starts again at the first page (both updates land in one render, so one request).
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 500);
     return () => clearTimeout(timer);
   }, [search]);
 
   useEffect(() => {
     fetchVisitors();
-  }, [debouncedSearch, classification, minScore]);
+  }, [debouncedSearch, classification, minScore, page]);
 
   // Filters can change faster than the API answers: only the latest request may update the table.
   const requestSeq = useRef(0);
@@ -46,13 +58,24 @@ export default function VisitorsPage() {
       if (debouncedSearch) query.append('search', debouncedSearch);
       if (classification) query.append('classification', classification);
       if (minScore) query.append('minScore', minScore);
+      if (page > 1) query.append('page', String(page));
+      query.append('limit', String(VISITOR_PAGE_SIZE));
 
       const res = await fetch(`/api/visitors?${query.toString()}`);
       if (seq !== requestSeq.current) return;
       if (res.ok) {
         const json = await res.json();
         if (seq !== requestSeq.current) return;
-        setData(json.data || []);
+        const rows = json.data || [];
+        const total = typeof json.total === 'number' ? json.total : rows.length;
+        // The list shrank under us (e.g. visitors were removed): go back to the last page that exists.
+        const lastPage = Math.max(1, Math.ceil(total / VISITOR_PAGE_SIZE));
+        if (page > lastPage) {
+          setPage(lastPage);
+          return;
+        }
+        setData(rows);
+        setTotalMatching(total);
         if (json.stats) setStats(json.stats);
       }
     } catch (err) {
@@ -94,7 +117,7 @@ export default function VisitorsPage() {
             <Filter size={16} className="text-slate-500" />
             <select
               value={classification}
-              onChange={(e) => setClassification(e.target.value)}
+              onChange={(e) => { setClassification(e.target.value); setPage(1); }}
               className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand text-sm"
             >
               <option value="">{t('visitors', 'allIntents')}</option>
@@ -108,7 +131,7 @@ export default function VisitorsPage() {
           
           <select
             value={minScore}
-            onChange={(e) => setMinScore(e.target.value)}
+            onChange={(e) => { setMinScore(e.target.value); setPage(1); }}
             className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand text-sm"
           >
             <option value="">{t('visitors', 'anyScore')}</option>
@@ -123,6 +146,14 @@ export default function VisitorsPage() {
         visitors={data} 
         isLoading={loading} 
         onViewDetail={handleViewDetail} 
+      />
+
+      <VisitorPagination
+        page={page}
+        pageSize={VISITOR_PAGE_SIZE}
+        total={totalMatching}
+        disabled={loading}
+        onPageChange={setPage}
       />
 
       <VisitorDetailDrawer 

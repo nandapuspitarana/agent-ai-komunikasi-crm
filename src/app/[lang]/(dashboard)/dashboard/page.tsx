@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 
 import { Skeleton } from '@/components/ui/Skeleton';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 import { 
 
@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 
 import { useTranslation } from '@/lib/i18n/I18nContext';
+import { filledCsatStars } from '@/lib/dashboard-display';
 
 
 
@@ -64,35 +65,33 @@ export default function DashboardOverview() {
   const [costDays, setCostDays] = useState<number>(7);
 
   const [isCostLoading, setIsCostLoading] = useState<boolean>(false);
+  // Result of the latest observability request: only 'ok' may claim a live connection.
+  const [aiCostStatus, setAiCostStatus] = useState<'idle' | 'ok' | 'error'>('idle');
 
 
 
-  const fetchAiCost = async (days = costDays) => {
-
-    setIsCostLoading(true);
-
-    try {
-
-      const costRes = await fetch(`/api/dashboard/ai-cost?days=${days}`);
-
-      if (costRes.ok) {
-
-        const costData = await costRes.json();
-
-        setAiCostData(costData);
-
-      }
-
-    } catch (err) {
-
-      console.error('Failed to fetch AI cost data:', err);
-
-    } finally {
-
-      setIsCostLoading(false);
-
-    }
-
+  // Range clicks can overlap: only the latest request may set the data and the connection status.
+  const costRequestSeq = useRef(0);
+  const fetchAiCost = async (days = costDays) => {
+    const seq = ++costRequestSeq.current;
+    setIsCostLoading(true);
+    try {
+      const costRes = await fetch(`/api/dashboard/ai-cost?days=${days}`);
+      if (seq !== costRequestSeq.current) return;
+      if (costRes.ok) {
+        const costData = await costRes.json();
+        if (seq !== costRequestSeq.current) return;
+        setAiCostData(costData);
+        setAiCostStatus('ok');
+      } else {
+        setAiCostStatus('error');
+      }
+    } catch (err) {
+      console.error('Failed to fetch AI cost data:', err);
+      if (seq === costRequestSeq.current) setAiCostStatus('error');
+    } finally {
+      if (seq === costRequestSeq.current) setIsCostLoading(false);
+    }
   };
 
 
@@ -107,38 +106,25 @@ export default function DashboardOverview() {
 
 
 
-  useEffect(() => {
-
-    const fetchStats = async () => {
-
-      try {
-
-        const res = await fetch('/api/dashboard/stats');
-
-        if (res.ok) {
-
-          const data = await res.json();
-
-          setDashboardData(data);
-
-        }
-
-      } catch (error) {
-
-        console.error('Failed to fetch dashboard stats:', error);
-
-      } finally {
-
-        setIsLoading(false);
-
-      }
-
-    };
-
-    fetchStats();
-
-    fetchAiCost(7);
-
+  useEffect(() => {
+    // Abort on unmount (React strict mode mounts twice in dev): only one stats request may settle the page.
+    const controller = new AbortController();
+    const fetchStats = async () => {
+      try {
+        const res = await fetch('/api/dashboard/stats', { signal: controller.signal });
+        if (res.ok) {
+          const data = await res.json();
+          if (!controller.signal.aborted) setDashboardData(data);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) console.error('Failed to fetch dashboard stats:', error);
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
+      }
+    };
+    fetchStats();
+    fetchAiCost(7);
+    return () => controller.abort();
   }, []);
 
 
@@ -209,15 +195,7 @@ export default function DashboardOverview() {
 
 
 
-  const agentLeaderboard = dashboardData?.agentLeaderboard && dashboardData.agentLeaderboard.length > 0 ? dashboardData.agentLeaderboard : [
-
-    { id: 1, name: 'Agent Sarah', score: '4.9', resolved: 145, avatar: 'S' },
-
-    { id: 2, name: 'Agent John', score: '4.8', resolved: 132, avatar: 'J' },
-
-    { id: 3, name: 'AI Bot', score: '4.5', resolved: 540, avatar: 'B' },
-
-  ];
+  const agentLeaderboard: any[] = dashboardData?.agentLeaderboard || [];
 
 
 
@@ -533,7 +511,7 @@ export default function DashboardOverview() {
 
                     {[1, 2, 3, 4, 5].map(star => (
 
-                      <Star key={star} size={18} className={star <= 4 ? "text-amber-400 fill-amber-400" : "text-amber-400/30 fill-amber-400/30"} />
+                      <Star key={star} size={18} className={star <= filledCsatStars(csatOverview.average) ? "text-amber-400 fill-amber-400" : "text-amber-400/30 fill-amber-400/30"} />
 
                     ))}
 
@@ -587,6 +565,9 @@ export default function DashboardOverview() {
 
                 <div className="space-y-4">
 
+                  {agentLeaderboard.length === 0 && (
+                    <p className="text-sm text-slate-500 text-center py-8">{t('dashboard', 'noLeaderboard')}</p>
+                  )}
                   {agentLeaderboard.map((agent, idx) => (
 
                     <div key={agent.id} className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
@@ -1159,10 +1140,18 @@ export default function DashboardOverview() {
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-base font-bold text-slate-900">AI Token Usage & Cost Analytics</h2>
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Live Connected
-                  </span>
+                  {aiCostStatus === 'ok' && aiCostData && (
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                      {t('dashboard', 'aiCostLive')}
+                    </span>
+                  )}
+                  {aiCostStatus === 'error' && (
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-100">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                      {t('dashboard', 'aiCostOffline')}
+                    </span>
+                  )}
                   {aiCostData && (
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200/80">
                       {aiCostData.cost_summary?.scope === 'all_tenants' ? '🌐 Semua Tenant (Global)' : '🏢 Per Tenant'}

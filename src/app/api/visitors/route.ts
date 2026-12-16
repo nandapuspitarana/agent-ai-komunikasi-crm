@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/auth';
 
 import { prisma } from '@/lib/prisma';
+import { parseVisitorListParams, buildVisitorWhere } from '@/lib/visitor-list';
 
 export async function GET(req: Request) {
   try {
@@ -16,38 +17,15 @@ export async function GET(req: Request) {
     }
 
     const { searchParams } = new URL(req.url);
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = parseInt(searchParams.get('limit') || '20');
-    const search = searchParams.get('search') || '';
-    const classification = searchParams.get('classification') || '';
-    const minScore = parseInt(searchParams.get('minScore') || '0');
-
-    const skip = (page - 1) * limit;
-
-    // Build where clause
-    const where: any = { tenantId };
-    
-    if (search) {
-      where.OR = [
-        { name: { contains: search, mode: 'insensitive' } },
-        { email: { contains: search, mode: 'insensitive' } },
-        { phone: { contains: search, mode: 'insensitive' } },
-      ];
-    }
-    
-    if (classification) {
-      where.leadClassification = classification;
-    }
-    
-    if (minScore > 0) {
-      where.leadScore = { gte: minScore };
-    }
+    const { page, limit, skip, search, classification, minScore } = parseVisitorListParams(searchParams);
+    const where = buildVisitorWhere(tenantId, { search, classification, minScore });
 
     // Run query in parallel
     const [data, total] = await Promise.all([
       prisma.visitorProfile.findMany({
         where,
-        orderBy: { lastSeenAt: 'desc' },
+        // id breaks ties so pages never overlap or skip rows
+        orderBy: [{ lastSeenAt: 'desc' }, { id: 'asc' }],
         skip,
         take: limit,
       }),
