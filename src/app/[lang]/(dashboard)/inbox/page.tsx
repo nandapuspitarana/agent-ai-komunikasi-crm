@@ -7,11 +7,19 @@ import { User, MessageSquare, MapPin, Monitor, Smartphone, Globe, ChevronRight, 
 import { useSession } from 'next-auth/react';
 import { supabase, setRealtimeTokenSource, fetchRealtimeToken } from '@/lib/supabase-client';
 import { CannedResponses } from '@/components/inbox/CannedResponses';
+import { CategoryBadge, CategoryFilterTabs, CategoryPicker } from '@/components/inbox/CategoryControls';
 import { InboxComposer } from '@/components/inbox/InboxComposer';
 import { ConversationListSkeleton, ThreadSkeleton, VisitorPanelSkeleton } from '@/components/inbox/InboxSkeletons';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useTranslation } from '@/lib/i18n/I18nContext';
 import { messagePreview } from '@/lib/message-preview';
+import {
+  countByCategory,
+  parseCategoryFilter,
+  visibleChats,
+  type CategoryFilter,
+  type ConversationCategory,
+} from '@/lib/conversation-category';
 import {
   confirmPendingMessage,
   dropPendingMessage,
@@ -31,10 +39,15 @@ interface Chat {
   time: string;
   assignedAgentId?: string;
   assignedAgentName?: string | null;
+  category?: string | null;
+  suggestedCategory?: string | null;
+  categorySetByName?: string | null;
 }
 
 /** Query parameter that keeps the open conversation in the URL (deep link, survives refresh). */
 const CHAT_PARAM = 'c';
+/** Query parameter that keeps the team filter in the URL. */
+const CATEGORY_PARAM = 'cat';
 
 const nowTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
@@ -61,6 +74,17 @@ export default function InboxPage() {
   const [sendingChat, setSendingChat] = useState<string | null>(null);
   const [sendErrorChat, setSendErrorChat] = useState<string | null>(null);
   const [unseenCount, setUnseenCount] = useState(0);
+  const [filter, setFilter] = useState<CategoryFilter>('all');
+  /** Chats whose team was changed under the current filter: they stay listed until the filter changes. */
+  const [stickyIds, setStickyIds] = useState<Set<string>>(() => new Set());
+  const [categoryErrorChat, setCategoryErrorChat] = useState<string | null>(null);
+  /** Latest category request per chat, so a slow earlier response cannot overwrite a newer choice. */
+  const categorySeqRef = useRef<Record<string, number>>({});
+  // The realtime subscription is set up once; these keep its handler reading current values.
+  const agentsRef = useRef(agents);
+  agentsRef.current = agents;
+  const userNameRef = useRef<string | null | undefined>(session?.user?.name);
+  userNameRef.current = session?.user?.name;
 
   const threadRef = useRef<HTMLDivElement>(null);
   /** True while the reader is at (or near) the latest message, so new messages may scroll the thread. */
@@ -90,12 +114,30 @@ export default function InboxPage() {
   const selectChat = useCallback((chatId: string) => {
     setSelectedChat(chatId);
     setSendErrorChat(null);
+    setCategoryErrorChat(null);
     setShowCannedResponses(false);
     // Native history API: Next.js keeps its router in sync, and nothing re-renders or refetches.
     const params = new URLSearchParams(window.location.search);
     params.set(CHAT_PARAM, chatId);
     window.history.replaceState(null, '', `?${params.toString()}`);
   }, []);
+
+  // The team filter lives in the URL (?cat=). Read once on mount, not during render, so the
+  // server and first client render agree.
+  useEffect(() => {
+    setFilter(parseCategoryFilter(new URLSearchParams(window.location.search).get(CATEGORY_PARAM)));
+  }, []);
+
+  const handleFilterChange = useCallback((next: CategoryFilter) => {
+    setFilter(next);
+    setStickyIds(new Set());
+    const params = new URLSearchParams(window.location.search);
+    params.set(CATEGORY_PARAM, next);
+    window.history.replaceState(null, '', `?${params.toString()}`);
+  }, []);
+
+  const categoryCounts = useMemo(() => countByCategory(chats), [chats]);
+  const listedChats = useMemo(() => visibleChats(chats, filter, stickyIds), [chats, filter, stickyIds]);
 
   // Fetch active chat sessions
   useEffect(() => {
@@ -107,11 +149,14 @@ export default function InboxPage() {
         if (res.ok) {
           const data: Chat[] = await res.json();
           setChats(data);
-          const fromUrl = new URLSearchParams(window.location.search).get(CHAT_PARAM);
+          const urlParams = new URLSearchParams(window.location.search);
+          const fromUrl = urlParams.get(CHAT_PARAM);
+          // Read the filter from the URL here: the `filter` state may not be applied yet on first load.
+          const initialFilter = parseCategoryFilter(urlParams.get(CATEGORY_PARAM));
           setSelectedChat((current) => {
             if (current) return current;
             if (fromUrl && data.some((c) => c.id === fromUrl)) return fromUrl;
-            return data[0]?.id ?? null;
+            return visibleChats(data, initialFilter, new Set<string>())[0]?.id ?? data[0]?.id ?? null;
           });
         }
       } catch (error) {
@@ -186,11 +231,25 @@ export default function InboxPage() {
           const updatedSession = payload.new as any;
           setChats(prev => prev.map(chat => {
             if (chat.id === updatedSession.id) {
-              return {
+              const next: Chat = {
                 ...chat,
                 status: updatedSession.status,
                 assignedAgentId: updatedSession.assignedAgentId || chat.assignedAgentId
               };
+              // Team category: only copy what the payload carries, so a partial row cannot erase it.
+              if ('category' in updatedSession) next.category = updatedSession.category ?? null;
+              if ('suggestedCategory' in updatedSession) next.suggestedCategory = updatedSession.suggestedCategory ?? null;
+              if ('categorySetById' in updatedSession) {
+                const setById: string | null = updatedSession.categorySetById ?? null;
+                const setByName = !setById
+                  ? undefined
+                  : setById === userId
+                    ? userNameRef.current
+                    : agentsRef.current.find(a => a.id === setById)?.name;
+                if (setByName) next.categorySetByName = setByName;
+                else if (!next.category || next.category !== chat.category) next.categorySetByName = null; // a stale name would credit the wrong agent
+              }
+              return next;
             }
             return chat;
           }));
@@ -372,6 +431,40 @@ export default function InboxPage() {
       }
     } catch (error) {
       console.error('Error reassigning chat:', error);
+    }
+  };
+
+  const handleCategoryChange = async (chatId: string, next: ConversationCategory | null) => {
+    const chat = chats.find(c => c.id === chatId);
+    if (!chat || (chat.category ?? null) === next) return;
+    const previous = { category: chat.category ?? null, categorySetByName: chat.categorySetByName ?? null };
+    const seq = (categorySeqRef.current[chatId] ?? 0) + 1;
+    categorySeqRef.current[chatId] = seq;
+
+    // Keep the row listed under the active filter until the filter changes.
+    setStickyIds(prev => new Set(prev).add(chatId));
+    setCategoryErrorChat(null);
+    setChats(prev => prev.map(c => (
+      c.id === chatId ? { ...c, category: next, categorySetByName: next ? session?.user?.name ?? null : null } : c
+    )));
+
+    try {
+      const res = await fetch(`/api/chat/sessions/${chatId}/category`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category: next }),
+      });
+      if (!res.ok) throw new Error(`Failed to change category (${res.status})`);
+      const data = await res.json();
+      if (categorySeqRef.current[chatId] !== seq) return; // a newer choice is in flight
+      setChats(prev => prev.map(c => (
+        c.id === chatId ? { ...c, category: data.category ?? null, categorySetByName: data.categorySetByName ?? null } : c
+      )));
+    } catch (error) {
+      console.error('Error changing category:', error);
+      if (categorySeqRef.current[chatId] !== seq) return;
+      setChats(prev => prev.map(c => (c.id === chatId ? { ...c, ...previous } : c)));
+      setCategoryErrorChat(chatId);
     }
   };
 
@@ -569,6 +662,9 @@ export default function InboxPage() {
           ) : (
             <p className="text-xs text-slate-500">{chats.length} {t('inbox', 'activeConversations')}</p>
           )}
+          {!isLoading && chats.length > 0 && (
+            <CategoryFilterTabs value={filter} counts={categoryCounts} onChange={handleFilterChange} />
+          )}
         </div>
         <div className="flex-1 overflow-y-auto scroll-thin" aria-busy={isLoading}>
           {isLoading ? (
@@ -576,13 +672,13 @@ export default function InboxPage() {
               <span className="sr-only" role="status">{t('inbox', 'loadingConversations')}</span>
               <ConversationListSkeleton />
             </>
-          ) : chats.length === 0 ? (
+          ) : listedChats.length === 0 ? (
             <div className="p-8 text-center text-slate-500 flex flex-col items-center gap-2 animate-in fade-in duration-300">
               <MessageSquare size={28} className="text-slate-300" />
               <span className="text-sm">{t('inbox', 'noActiveConversations')}</span>
             </div>
           ) : (
-            chats.map(chat => {
+            listedChats.map(chat => {
               const lastMsg = chat.messages?.[chat.messages.length - 1];
               // Dianggap belum dibalas jika pengirim terakhir adalah user ATAU statusnya butuh agen (queue)
               const isUnanswered = lastMsg?.sender === 'user' || chat.status === 'queue';
@@ -636,6 +732,7 @@ export default function InboxPage() {
                       ✓ Done
                     </span>
                   )}
+                  <CategoryBadge category={chat.category} />
                   {isUnanswered ? (
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-semibold ml-auto">
                       Belum Dibalas
@@ -671,7 +768,7 @@ export default function InboxPage() {
         ) : activeChat ? (
           <>
             <div className="p-4 bg-white border-b border-slate-200 flex items-center justify-between shadow-sm z-10 gap-3">
-              <div className="flex items-center min-w-0">
+              <div className="flex flex-1 basis-0 items-center min-w-[8rem]">
                 <div className="w-10 h-10 shrink-0 bg-brand-bg text-brand-hover rounded-full flex items-center justify-center mr-3 shadow-inner">
                   <User size={20} />
                 </div>
@@ -694,7 +791,13 @@ export default function InboxPage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center justify-end gap-2 min-w-0">
+                <CategoryPicker
+                  value={activeChat.category}
+                  suggested={activeChat.suggestedCategory}
+                  setByName={activeChat.categorySetByName}
+                  onChange={(next) => handleCategoryChange(activeChat.id, next)}
+                />
                 {canManage && activeChat.status === 'agent' && (
                   <select
                     className="px-3 py-1.5 bg-white border border-slate-300 text-slate-700 text-xs rounded-lg outline-none cursor-pointer transition-colors hover:border-slate-400 focus-visible:ring-2 focus-visible:ring-brand/30"
@@ -733,6 +836,24 @@ export default function InboxPage() {
                 )}
               </div>
             </div>
+
+            {categoryErrorChat === activeChat.id && (
+              <div
+                role="alert"
+                className="mx-4 mt-3 flex items-center gap-2 rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-700 animate-in fade-in slide-in-from-top-1 duration-200"
+              >
+                <AlertCircle size={14} className="shrink-0" />
+                <span className="flex-1">{t('inbox', 'categoryFailed', "Couldn't change the team.")}</span>
+                <button
+                  type="button"
+                  onClick={() => setCategoryErrorChat(null)}
+                  aria-label={t('inbox', 'dismiss')}
+                  className="p-0.5 rounded text-red-500 hover:bg-red-100"
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            )}
 
             <div className="relative flex-1 min-h-0">
               <div

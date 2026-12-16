@@ -172,7 +172,19 @@
     "dismiss": "Dismiss",
     "savedReplies": "Saved replies",
     "showLeadInfo": "Show lead info",
-    "hideLeadInfo": "Hide lead info"
+    "hideLeadInfo": "Hide lead info",
+    "catAll": "All",
+    "catTechnical": "Technical",
+    "catSupport": "Support",
+    "catSales": "Sales",
+    "catNone": "Uncategorized",
+    "category": "Team",
+    "categoryNone": "No team",
+    "categorySuggested": "Suggested",
+    "categoryApply": "Apply",
+    "categoryBy": "by",
+    "categoryFailed": "Couldn't change the team.",
+    "categoryFilter": "Filter by team"
   },
   "settings": {
     "selectFlow": "Select which AI Agent (Flow) will reply to incoming messages.",

@@ -158,7 +158,19 @@
     "dismiss": "ปิด",
     "savedReplies": "คำตอบที่บันทึกไว้",
     "showLeadInfo": "แสดงข้อมูลลูกค้าเป้าหมาย",
-    "hideLeadInfo": "ซ่อนข้อมูลลูกค้าเป้าหมาย"
+    "hideLeadInfo": "ซ่อนข้อมูลลูกค้าเป้าหมาย",
+    "catAll": "ทั้งหมด",
+    "catTechnical": "เทคนิค",
+    "catSupport": "ซัพพอร์ต",
+    "catSales": "ฝ่ายขาย",
+    "catNone": "ยังไม่จัดหมวด",
+    "category": "ทีม",
+    "categoryNone": "ไม่มีทีม",
+    "categorySuggested": "แนะนำ",
+    "categoryApply": "ใช้",
+    "categoryBy": "โดย",
+    "categoryFailed": "เปลี่ยนทีมไม่สำเร็จ",
+    "categoryFilter": "กรองตามทีม"
   },
   "settings": {
     "selectFlow": "เลือกเอเจนต์ AI (Flow) ที่จะตอบกลับข้อความขาเข้า",

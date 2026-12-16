@@ -158,7 +158,19 @@
     "dismiss": "关闭",
     "savedReplies": "已保存的回复",
     "showLeadInfo": "显示潜在客户信息",
-    "hideLeadInfo": "隐藏潜在客户信息"
+    "hideLeadInfo": "隐藏潜在客户信息",
+    "catAll": "全部",
+    "catTechnical": "技术",
+    "catSupport": "支持",
+    "catSales": "销售",
+    "catNone": "未分类",
+    "category": "团队",
+    "categoryNone": "无团队",
+    "categorySuggested": "建议",
+    "categoryApply": "应用",
+    "categoryBy": "设置者",
+    "categoryFailed": "无法更改团队。",
+    "categoryFilter": "按团队筛选"
   },
   "settings": {
     "selectFlow": "选择用于回复用户消息的 AI 助手（流程）。",

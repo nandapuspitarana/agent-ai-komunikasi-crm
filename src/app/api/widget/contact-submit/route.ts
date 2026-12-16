@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { suggestCategory } from '@/lib/conversation-category';
+import { recordSuggestedCategory } from '@/lib/conversation-category-server';
 import { upsertVisitorProfile, updateVisitorClassification } from '@/lib/visitor-service';
 import { getVisitorConfig } from '@/lib/visitor-config';
 import { sendInquiryNotificationToTenant } from '@/lib/email-service';
@@ -106,6 +108,9 @@ export async function POST(req: NextRequest) {
 
     const actualSessionId = currentSession.id;
     const finalContactId = currentSession.contactId;
+
+    // Suggest a team category from the form's issue category (only fills sessions an agent has not categorised; never throws)
+    await recordSuggestedCategory(actualSessionId, suggestCategory({ formCategory: category }));
 
     // Resolve language: tenant.visitorConfig.language > active flow language > body.language > 'en'.
     // The server-side setting wins so that a stale client (cached init config) cannot flip the

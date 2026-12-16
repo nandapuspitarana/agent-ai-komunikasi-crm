@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 
 const prismaMock = vi.hoisted(() => ({
   tenant: { findUnique: vi.fn() },
-  chatSession: { findUnique: vi.fn(), findFirst: vi.fn(), create: vi.fn() },
+  chatSession: { findUnique: vi.fn(), findFirst: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
   message: { create: vi.fn() },
   visitorProfile: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
 }));
@@ -27,6 +27,7 @@ beforeEach(() => {
   prismaMock.chatSession.findUnique.mockResolvedValue(null);
   prismaMock.chatSession.findFirst.mockResolvedValue(null);
   prismaMock.chatSession.create.mockResolvedValue({ id: 's1', contactId: 'c1', status: 'bot' });
+  prismaMock.chatSession.updateMany.mockResolvedValue({ count: 1 });
   prismaMock.message.create.mockImplementation(async ({ data }: any) => ({ id: 'm_' + Math.random(), ...data }));
 });
 
@@ -330,5 +331,48 @@ describe('POST /api/widget/contact-submit', () => {
     const res = await OPTIONS();
     expect(res.status).toBe(204);
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
+  });
+});
+
+describe('POST /api/widget/contact-submit — suggested team category', () => {
+  const setup = () => {
+    prismaMock.tenant.findUnique.mockResolvedValue({
+      id: 't1',
+      name: 'CEO SUITE',
+      fallbackEmail: 'support@ceosuite.com',
+      visitorConfig: { enabled: true },
+    });
+    prismaMock.visitorProfile.findUnique.mockResolvedValue(null);
+    prismaMock.visitorProfile.create.mockResolvedValue({ id: 'vp1' });
+  };
+  const payload = (category: string) => ({ tenantId: 't1', contactId: 'c1', category, description: 'Tolong dibantu.' });
+
+  it('suggests technical for "Kendala Teknis" without touching an agent-set category', async () => {
+    setup();
+    const res = await send(payload('Kendala Teknis'));
+    expect(res.status).toBe(200);
+    expect(prismaMock.chatSession.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 's1',
+        category: null,
+        OR: [{ suggestedCategory: null }, { suggestedCategory: { not: 'technical' } }],
+      },
+      data: { suggestedCategory: 'technical' },
+    });
+  });
+
+  it('writes no suggestion for "Lainnya"', async () => {
+    setup();
+    const res = await send(payload('Lainnya'));
+    expect(res.status).toBe(200);
+    expect(prismaMock.chatSession.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('still answers 200 success when the suggestion write rejects', async () => {
+    setup();
+    prismaMock.chatSession.updateMany.mockRejectedValue(new Error('db down'));
+    const res = await send(payload('Kendala Teknis'));
+    expect(res.status).toBe(200);
+    expect((await res.json()).success).toBe(true);
   });
 });

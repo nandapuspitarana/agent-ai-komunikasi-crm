@@ -185,6 +185,10 @@ model ChatSession {
   review           String?   @db.Text
   handoffRequested Boolean   @default(false)
   assignedAgentId  String?
+  category          String?   // technical | support | sales; null = belum dikategorikan
+  suggestedCategory String?   // saran otomatis dari widget; tidak pernah menimpa category
+  categorySetById   String?
+  categorySetAt     DateTime?
   closedAt         DateTime?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @default(now()) @updatedAt

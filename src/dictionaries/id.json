@@ -172,7 +172,19 @@
     "dismiss": "Tutup",
     "savedReplies": "Balasan tersimpan",
     "showLeadInfo": "Tampilkan info prospek",
-    "hideLeadInfo": "Sembunyikan info prospek"
+    "hideLeadInfo": "Sembunyikan info prospek",
+    "catAll": "Semua",
+    "catTechnical": "Technical",
+    "catSupport": "Support",
+    "catSales": "Sales",
+    "catNone": "Belum",
+    "category": "Tim",
+    "categoryNone": "Tanpa tim",
+    "categorySuggested": "Saran",
+    "categoryApply": "Terapkan",
+    "categoryBy": "oleh",
+    "categoryFailed": "Gagal mengubah tim.",
+    "categoryFilter": "Filter tim"
   },
   "settings": {
     "selectFlow": "Pilih Agen AI (Alur) mana yang akan membalas pesan masuk.",

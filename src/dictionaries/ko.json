@@ -158,7 +158,19 @@
     "dismiss": "닫기",
     "savedReplies": "저장된 답변",
     "showLeadInfo": "리드 정보 보기",
-    "hideLeadInfo": "리드 정보 숨기기"
+    "hideLeadInfo": "리드 정보 숨기기",
+    "catAll": "전체",
+    "catTechnical": "기술",
+    "catSupport": "지원",
+    "catSales": "영업",
+    "catNone": "미분류",
+    "category": "팀",
+    "categoryNone": "팀 없음",
+    "categorySuggested": "추천",
+    "categoryApply": "적용",
+    "categoryBy": "변경:",
+    "categoryFailed": "팀을 변경하지 못했습니다.",
+    "categoryFilter": "팀별 필터"
   },
   "settings": {
     "selectFlow": "수신 메시지에 답변할 AI 에이전트(플로우)를 선택하세요.",

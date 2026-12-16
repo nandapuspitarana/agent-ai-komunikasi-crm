@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 
 const prismaMock = vi.hoisted(() => ({
   tenant: { findUnique: vi.fn() },
-  chatSession: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
+  chatSession: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
   message: { create: vi.fn(), findMany: vi.fn(), findFirst: vi.fn() },
   knowledgeDocument: { findMany: vi.fn() },
   visitorProfile: { update: vi.fn() },
@@ -54,6 +54,7 @@ beforeEach(() => {
   Object.values(prismaMock).forEach((m) => Object.values(m).forEach((fn: any) => fn.mockReset()));
   prismaMock.chatSession.findUnique.mockResolvedValue(null);
   prismaMock.chatSession.create.mockResolvedValue({ id: 's1', contactId: 'c1', status: 'bot' });
+  prismaMock.chatSession.updateMany.mockResolvedValue({ count: 1 });
   prismaMock.message.create.mockImplementation(async ({ data }: any) => ({ id: 'm', ...data }));
   prismaMock.message.findMany.mockResolvedValue([]);
   prismaMock.message.findFirst.mockResolvedValue(null);
@@ -246,6 +247,57 @@ describe('POST /api/widget/message — quick-reply label in the inbox', () => {
       await sendWithLabel('rooms', label);
       expect(savedUser().content).toBe('rooms');
     }
+  });
+});
+
+describe('POST /api/widget/message — suggested team category', () => {
+  it('records a technical suggestion from the visitor text, never overwriting an agent-set category', async () => {
+    prismaMock.tenant.findUnique.mockResolvedValue(tenant());
+    const res = await send('saya tidak bisa login', 'mobile_app');
+    expect(res.status).toBe(200);
+    expect(prismaMock.chatSession.updateMany).toHaveBeenCalledTimes(1);
+    const arg = prismaMock.chatSession.updateMany.mock.calls[0][0];
+    expect(arg.where).toEqual({
+      id: 's1',
+      category: null,
+      OR: [{ suggestedCategory: null }, { suggestedCategory: { not: 'technical' } }],
+    });
+    expect(arg.data).toEqual({ suggestedCategory: 'technical' });
+  });
+
+  it('records a technical suggestion on the handoff-keyword path too (exactly once)', async () => {
+    prismaMock.tenant.findUnique.mockResolvedValue(tenant({ humanHandoffEnabled: true }, []));
+    prismaMock.chatSession.update.mockResolvedValue({});
+    const json = await (await send('error terus, mau bicara dengan agen', 'mobile_app')).json();
+    expect(json.handoffOccurred).toBe(true);
+    expect(prismaMock.chatSession.updateMany).toHaveBeenCalledTimes(1);
+    const arg = prismaMock.chatSession.updateMany.mock.calls[0][0];
+    expect(arg.where.id).toBe('s1');
+    expect(arg.where.category).toBeNull();
+    expect(arg.data).toEqual({ suggestedCategory: 'technical' });
+  });
+
+  it('records the suggestion when handoff is disabled (fallback path) too', async () => {
+    prismaMock.tenant.findUnique.mockResolvedValue(tenant({ humanHandoffEnabled: false }, []));
+    const json = await (await send('error terus, mau bicara dengan agen', 'mobile_app')).json();
+    expect(json.handoffOccurred).toBe(false);
+    expect(prismaMock.chatSession.updateMany).toHaveBeenCalledTimes(1);
+    expect(prismaMock.chatSession.updateMany.mock.calls[0][0].data).toEqual({ suggestedCategory: 'technical' });
+  });
+
+  it('does not write anything when the text gives no suggestion', async () => {
+    prismaMock.tenant.findUnique.mockResolvedValue(tenant());
+    await send('rooms', 'mobile_app');
+    expect(prismaMock.chatSession.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('a failing suggestion write does not fail the widget reply', async () => {
+    prismaMock.tenant.findUnique.mockResolvedValue(tenant());
+    prismaMock.chatSession.updateMany.mockRejectedValue(new Error('db down'));
+    const res = await send('saya tidak bisa login', 'mobile_app');
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.reply).toMatch(/^Maaf, saya belum mengerti pesan Anda|^Sorry, I didn/);
   });
 });
 
