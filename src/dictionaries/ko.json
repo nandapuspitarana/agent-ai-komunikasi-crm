@@ -393,6 +393,26 @@
     "roleSuperAdmin": "슈퍼 관리자",
     "roleBusinessPartner": "비즈니스 파트너",
     "roleAgent": "상담원",
-    "httpErrorSuffix": "(HTTP {status})"
+    "httpErrorSuffix": "(HTTP {status})",
+    "addTenant": "테넌트 추가",
+    "addTenantTitle": "테넌트 추가",
+    "tenantSection": "테넌트",
+    "tenantNameLabel": "테넌트 이름",
+    "planLabel": "요금제",
+    "planFree": "무료",
+    "planPro": "프로",
+    "aiEnabledLabel": "AI 사용",
+    "ownerSection": "소유자 (비즈니스 파트너)",
+    "ownerNameLabel": "이름",
+    "ownerEmailLabel": "이메일",
+    "ownerPasswordLabel": "초기 비밀번호",
+    "ownerPasswordHint": "8자 이상이어야 합니다.",
+    "cancel": "취소",
+    "save": "저장",
+    "saving": "저장 중…",
+    "tenantCreated": "테넌트 {name}을(를) 생성했습니다. 소유자는 {email}(으)로 로그인합니다.",
+    "errEmailTaken": "이미 등록된 이메일입니다.",
+    "errInvalidInput": "강조 표시된 항목을 확인해 주세요.",
+    "errCreateTenant": "테넌트를 생성하지 못했습니다. 다시 시도해 주세요."
   }
 }

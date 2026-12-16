@@ -393,6 +393,26 @@
     "roleSuperAdmin": "超级管理员",
     "roleBusinessPartner": "业务合作伙伴",
     "roleAgent": "坐席",
-    "httpErrorSuffix": "(HTTP {status})"
+    "httpErrorSuffix": "(HTTP {status})",
+    "addTenant": "添加租户",
+    "addTenantTitle": "添加租户",
+    "tenantSection": "租户",
+    "tenantNameLabel": "租户名称",
+    "planLabel": "套餐",
+    "planFree": "免费版",
+    "planPro": "专业版",
+    "aiEnabledLabel": "启用 AI",
+    "ownerSection": "所有者（业务合作伙伴）",
+    "ownerNameLabel": "姓名",
+    "ownerEmailLabel": "邮箱",
+    "ownerPasswordLabel": "初始密码",
+    "ownerPasswordHint": "至少 8 个字符。",
+    "cancel": "取消",
+    "save": "保存",
+    "saving": "保存中…",
+    "tenantCreated": "已创建租户 {name}。所有者使用 {email} 登录。",
+    "errEmailTaken": "该邮箱已被注册。",
+    "errInvalidInput": "请检查高亮的字段。",
+    "errCreateTenant": "无法创建租户，请重试。"
   }
 }

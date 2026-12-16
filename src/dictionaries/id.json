@@ -492,6 +492,26 @@
     "roleSuperAdmin": "Super Admin",
     "roleBusinessPartner": "Mitra Bisnis",
     "roleAgent": "Agen",
-    "httpErrorSuffix": "(HTTP {status})"
+    "httpErrorSuffix": "(HTTP {status})",
+    "addTenant": "Tambah tenant",
+    "addTenantTitle": "Tambah tenant",
+    "tenantSection": "Data tenant",
+    "tenantNameLabel": "Nama tenant",
+    "planLabel": "Paket",
+    "planFree": "Gratis",
+    "planPro": "Pro",
+    "aiEnabledLabel": "AI aktif",
+    "ownerSection": "Pemilik (Mitra Bisnis)",
+    "ownerNameLabel": "Nama",
+    "ownerEmailLabel": "Alamat email",
+    "ownerPasswordLabel": "Kata sandi awal",
+    "ownerPasswordHint": "Minimal 8 karakter.",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "tenantCreated": "Tenant {name} berhasil dibuat. Pemilik masuk dengan {email}.",
+    "errEmailTaken": "Email ini sudah terdaftar.",
+    "errInvalidInput": "Periksa kolom yang ditandai.",
+    "errCreateTenant": "Tenant tidak dapat dibuat. Silakan coba lagi."
   }
 }

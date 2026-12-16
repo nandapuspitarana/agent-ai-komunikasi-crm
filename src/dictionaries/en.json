@@ -492,6 +492,26 @@
     "roleSuperAdmin": "Super Admin",
     "roleBusinessPartner": "Business Partner",
     "roleAgent": "Agent",
-    "httpErrorSuffix": "(HTTP {status})"
+    "httpErrorSuffix": "(HTTP {status})",
+    "addTenant": "Add tenant",
+    "addTenantTitle": "Add tenant",
+    "tenantSection": "Tenant",
+    "tenantNameLabel": "Tenant name",
+    "planLabel": "Plan",
+    "planFree": "Free",
+    "planPro": "Pro",
+    "aiEnabledLabel": "AI enabled",
+    "ownerSection": "Owner (Business Partner)",
+    "ownerNameLabel": "Name",
+    "ownerEmailLabel": "Email",
+    "ownerPasswordLabel": "Initial password",
+    "ownerPasswordHint": "At least 8 characters.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "tenantCreated": "Tenant {name} created. The owner signs in with {email}.",
+    "errEmailTaken": "This email is already registered.",
+    "errInvalidInput": "Please check the highlighted field.",
+    "errCreateTenant": "Couldn't create the tenant. Please try again."
   }
 }

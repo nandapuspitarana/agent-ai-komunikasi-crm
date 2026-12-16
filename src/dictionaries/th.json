@@ -393,6 +393,26 @@
     "roleSuperAdmin": "ผู้ดูแลระบบสูงสุด",
     "roleBusinessPartner": "พาร์ทเนอร์ธุรกิจ",
     "roleAgent": "เอเจนต์",
-    "httpErrorSuffix": "(HTTP {status})"
+    "httpErrorSuffix": "(HTTP {status})",
+    "addTenant": "เพิ่มผู้เช่า",
+    "addTenantTitle": "เพิ่มผู้เช่า",
+    "tenantSection": "ผู้เช่า",
+    "tenantNameLabel": "ชื่อผู้เช่า",
+    "planLabel": "แพ็กเกจ",
+    "planFree": "ฟรี",
+    "planPro": "โปร",
+    "aiEnabledLabel": "เปิดใช้งาน AI",
+    "ownerSection": "เจ้าของ (พาร์ทเนอร์ธุรกิจ)",
+    "ownerNameLabel": "ชื่อ",
+    "ownerEmailLabel": "อีเมล",
+    "ownerPasswordLabel": "รหัสผ่านเริ่มต้น",
+    "ownerPasswordHint": "อย่างน้อย 8 ตัวอักษร",
+    "cancel": "ยกเลิก",
+    "save": "บันทึก",
+    "saving": "กำลังบันทึก…",
+    "tenantCreated": "สร้างผู้เช่า {name} แล้ว เจ้าของลงชื่อเข้าใช้ด้วย {email}",
+    "errEmailTaken": "อีเมลนี้ถูกลงทะเบียนแล้ว",
+    "errInvalidInput": "โปรดตรวจสอบช่องที่ไฮไลต์",
+    "errCreateTenant": "ไม่สามารถสร้างผู้เช่าได้ โปรดลองอีกครั้ง"
   }
 }
