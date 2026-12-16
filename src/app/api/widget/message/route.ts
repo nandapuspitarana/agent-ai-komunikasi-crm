@@ -635,7 +635,7 @@ export async function POST(req: NextRequest) {
         // Update session status ke 'queue' untuk diambil agent
         await prisma.chatSession.update({
           where: { id: currentSessionId },
-          data: { status: 'queue' },
+          data: { status: 'queue', handoffRequested: true },
         });
 
         const agentName = tenant.handoffAgent?.name
@@ -988,7 +988,7 @@ export async function POST(req: NextRequest) {
         // Update session status
         await prisma.chatSession.update({
           where: { id: currentSessionId },
-          data: { status: 'queue' },
+          data: { status: 'queue', handoffRequested: true },
         });
         handoffOccurred = true;
 

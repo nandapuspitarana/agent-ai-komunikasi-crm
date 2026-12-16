@@ -97,6 +97,30 @@ export async function POST(req: NextRequest) {
     const humanPrompt = config.humanPrompt || 'User says: {input}';
     const formattedMessage = humanPrompt.replace('{input}', message);
 
+    // AI unavailable: answer like the widget does (src/app/api/widget/message/route.ts), with the matched
+    // intent's own response, else the agent's configured fallback (defaultResponse).
+    const offlineAnswer = () => {
+      if (matchedIntent && typeof matchedIntent.response === 'string' && matchedIntent.response.trim()) {
+        let reply = matchedIntent.response;
+        if (matchedIntent.type === 'handoff' && !reply.includes('[HANDOFF_REQUESTED]')) {
+          reply += ' [HANDOFF_REQUESTED]';
+        }
+        return NextResponse.json({
+          reply,
+          intent: matchedIntent.name,
+          type: matchedIntent.type || 'text',
+          options: matchedIntent.options || '',
+          sources: [],
+        });
+      }
+      return NextResponse.json({
+        reply: config.defaultResponse || 'Maaf, sistem AI sedang offline. Namun, jika Anda mengetik pertanyaan yang sesuai dengan FAQ/Intent, saya tetap bisa menjawabnya!',
+        intent: 'offline',
+        type: config.defaultResponseType || 'text',
+        options: config.defaultResponseOptions || ''
+      });
+    };
+
     try {
       let sources: any[] = [];
       let llmIntent = '';
@@ -109,6 +133,10 @@ export async function POST(req: NextRequest) {
           flow_id: flow.id,             // RAG isolation: scope to the agent under test
           system_prompt: systemPrompt,
         });
+        // chatWithAgent does not throw when the AI is unreachable: it returns an 'offline_fallback' reply.
+        if (!aiResponse?.reply || aiResponse.intent === 'offline_fallback') {
+          return offlineAnswer();
+        }
         aiReplyRaw = aiResponse.reply;
         llmIntent = aiResponse.intent || '';
         sources = aiResponse.sources || [];
@@ -123,12 +151,7 @@ export async function POST(req: NextRequest) {
       });
     } catch (aiError) {
       console.error('[Test Chat AI Error]', aiError);
-      return NextResponse.json({ 
-        reply: config.defaultResponse || 'Maaf, sistem AI sedang offline. Namun, jika Anda mengetik pertanyaan yang sesuai dengan FAQ/Intent, saya tetap bisa menjawabnya!', 
-        intent: 'offline',
-        type: config.defaultResponseType || 'text',
-        options: config.defaultResponseOptions || ''
-      });
+      return offlineAnswer();
     }
 
   } catch (error: any) {

@@ -290,7 +290,7 @@ describe('GET /api/admin/overview — data', () => {
     const find = (needle: string) => sqls.find((s) => s.includes(needle)) as string;
     expect(find('s."channel"')).toContain('COUNT(DISTINCT m."sessionId")');
     // Handoff = sessions a human agent actually handled (agent messages) in the period.
-    // Nothing ever writes ChatSession.handoffRequested, so the query must not reference it.
+    // ChatSession.handoffRequested only records a request (and older rows never have it), so the query must not reference it.
     const handoffSql = find(`m."senderType" = 'agent'`);
     expect(handoffSql).toContain('COUNT(DISTINCT m."sessionId")');
     expect(handoffSql).toContain('GROUP BY s."tenantId"');

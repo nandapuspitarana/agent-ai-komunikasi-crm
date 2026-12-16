@@ -3,12 +3,18 @@ import { auth } from '@/auth';
 import { logDataImported } from '@/lib/audit-logger';
 
 import { prisma } from '@/lib/prisma';
+import { ROLES_MANAGE, type AppRole } from '@/lib/api-guard';
 
 export async function POST(req: NextRequest) {
   try {
     const session = await auth();
     if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    // Importing creates a flow, which is manager-only (same rule as POST /api/flows).
+    if (!ROLES_MANAGE.includes(session.user.role as AppRole)) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     let tenantId = (session.user as any).tenantId;

@@ -6,14 +6,19 @@ import React, { useState, useEffect } from 'react';
 import { Bot, Plus, Search, MoreVertical, Edit2, Trash2, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import { useTranslation } from '@/lib/i18n/I18nContext';
 import { localizedHref } from '@/lib/dashboard-nav';
+import { canManageFlows } from '@/lib/auth-utils';
 
 export default function AgentsListPage() {
   const [agents, setAgents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const { locale } = useTranslation();
+  const { data: session } = useSession();
+  // Importing a flow is manager-only (ROLES_MANAGE on /api/agent/flow/import): hide it from other roles.
+  const canManage = canManageFlows(session?.user?.role);
 
   useEffect(() => {
     fetchAgents();
@@ -95,10 +100,12 @@ export default function AgentsListPage() {
             <p className="text-slate-500 mt-1">Manage and monitor your agents.</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label className={`flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-sm font-medium hover:bg-slate-200 transition-all shadow-sm cursor-pointer ${importing ? 'opacity-75 cursor-not-allowed' : ''}`}>
-              <span>{importing ? 'Importing...' : 'Import JSON'}</span>
-              <input type="file" accept=".json" className="hidden" onChange={handleImport} disabled={importing} />
-            </label>
+            {canManage && (
+              <label className={`flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-sm font-medium hover:bg-slate-200 transition-all shadow-sm cursor-pointer ${importing ? 'opacity-75 cursor-not-allowed' : ''}`}>
+                <span>{importing ? 'Importing...' : 'Import JSON'}</span>
+                <input type="file" accept=".json" className="hidden" onChange={handleImport} disabled={importing} />
+              </label>
+            )}
             <Link href={localizedHref(locale, '/agent/builder')} className="flex items-center justify-center gap-2 px-5 py-2.5 bg-brand text-white rounded-lg text-sm font-medium hover:bg-brand-hover transition-all shadow-md hover:shadow-lg">
               <Plus size={18} /> Create New Agent
             </Link>

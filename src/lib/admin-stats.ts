@@ -10,8 +10,9 @@ import type { BillingPeriod, TenantRow } from '@/lib/admin-billing';
 //   - active users    = distinct contacts that sent a user message in the period
 //   - sessions        = distinct sessions that have any message in the period
 //   - handoffs        = distinct sessions in which a human agent sent a message in the period
-//                       (senderType = 'agent'), i.e. sessions a human actually handled. Nothing writes
-//                       ChatSession.handoffRequested (a handoff only sets status = 'queue'), so it is not used.
+//                       (senderType = 'agent'), i.e. sessions a human actually handled. ChatSession.handoffRequested
+//                       only says a visitor asked for a human (set since 2026-12-16; older rows never have it), so
+//                       it is not used.
 //   - last activity   = latest message of the tenant (all time)
 //
 // Time zone: Message."createdAt" is `timestamp(3)` WITHOUT time zone and holds UTC wall-clock time.

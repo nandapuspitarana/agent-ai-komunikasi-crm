@@ -2,13 +2,18 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 
 import { prisma } from '@/lib/prisma';
-import { isSuperAdmin } from '@/lib/api-guard';
+import { isSuperAdmin, ROLES_MANAGE, type AppRole } from '@/lib/api-guard';
 
 export async function POST(req: NextRequest) {
   try {
     const session = await auth();
     if (!session || !session.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    // Changing an agent's knowledge is manager-only, like knowledge upload and delete.
+    if (!ROLES_MANAGE.includes(session.user.role as AppRole)) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const body = await req.json();
