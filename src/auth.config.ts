@@ -1,36 +1,26 @@
 import type { NextAuthConfig } from 'next-auth';
-import Credentials from 'next-auth/providers/credentials';
-import bcrypt from 'bcryptjs';
-import { logUserLogin } from '@/lib/audit-logger';
 
-import { prisma } from '@/lib/prisma';
-import { findUserByLoginEmail } from '@/lib/login-email';
-
+/**
+ * Auth.js options shared by the two Auth.js instances (the "split config" from
+ * https://authjs.dev/guides/edge-compatibility):
+ *  - src/middleware.ts runs on the edge runtime and builds its own instance from this object only, so
+ *    nothing here may use the database, bcrypt or other Node-only modules;
+ *  - src/auth.ts (used everywhere else) adds the credentials provider and the per-request check that the
+ *    user is still active.
+ * Page access (which pages need a session, locale redirects) lives in src/middleware.ts.
+ */
 export const authConfig = {
   pages: {
     signIn: '/login',
   },
+  session: { strategy: 'jwt' },
+  secret: process.env.AUTH_SECRET,
+  trustHost: true,
+  providers: [],
   callbacks: {
-    authorized({ auth, request: { nextUrl } }) {
-      const isLoggedIn = !!auth?.user;
-      const isAuthPage = nextUrl.pathname.startsWith('/login');
-      const isOnDashboard = nextUrl.pathname.startsWith('/dashboard') || 
-                           nextUrl.pathname.startsWith('/inbox') ||
-                           nextUrl.pathname.startsWith('/agent') ||
-                           nextUrl.pathname.startsWith('/integration') ||
-                           nextUrl.pathname.startsWith('/settings');
-      
-      if (isOnDashboard) {
-        if (isLoggedIn) return true;
-        return false; // Redirect unauthenticated users to login page
-      } else if (isAuthPage && isLoggedIn) {
-        return Response.redirect(new URL('/inbox', nextUrl));
-      }
-      return true;
-    },
     async jwt({ token, user }) {
       if (user) {
-        token.id = user.id;
+        token.id = user.id as string;
         token.role = user.role;
         token.tenantId = user.tenantId;
       }
@@ -45,47 +35,4 @@ export const authConfig = {
       return session;
     },
   },
-  providers: [
-    Credentials({
-      async authorize(credentials) {
-        const { email, password } = credentials as {
-          email: string;
-          password: string;
-        };
-
-        if (!email || !password) {
-          return null;
-        }
-
-        const user = await findUserByLoginEmail(email);
-
-        if (!user || !user.isActive) {
-          return null;
-        }
-
-        const isPasswordValid = await bcrypt.compare(password, user.password);
-
-        if (!isPasswordValid) {
-          return null;
-        }
-
-        // Update last login time
-        await prisma.user.update({
-          where: { id: user.id },
-          data: { lastLoginAt: new Date() },
-        });
-
-        // Log login activity
-        await logUserLogin(user.id);
-
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          tenantId: user.tenantId,
-        };
-      },
-    }),
-  ],
 } satisfies NextAuthConfig;

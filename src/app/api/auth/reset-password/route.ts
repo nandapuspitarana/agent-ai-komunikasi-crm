@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { logPasswordResetCompleted } from '@/lib/audit-logger';
 
 import { prisma } from '@/lib/prisma';
+import { hashResetToken } from '@/lib/reset-token';
 
 // POST /api/auth/reset-password - Reset password with token
 export async function POST(request: NextRequest) {
@@ -32,9 +33,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Find reset token
+    // Find reset token (only its SHA-256 hash is stored)
     const resetToken = await prisma.passwordResetToken.findUnique({
-      where: { token },
+      where: { token: hashResetToken(String(token)) },
       include: { user: true },
     });
 
@@ -64,20 +65,27 @@ export async function POST(request: NextRequest) {
     // Hash new password
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-    // Update user password and mark token as used
-    await prisma.$transaction([
-      prisma.user.update({
+    // Mark the token as used and update the password together. The token is claimed with a
+    // conditional update, so two simultaneous requests with the same token cannot both succeed.
+    const claimed = await prisma.$transaction(async (tx) => {
+      const claim = await tx.passwordResetToken.updateMany({
+        where: { id: resetToken.id, used: false },
+        data: { used: true, usedAt: new Date() },
+      });
+      if (claim.count !== 1) return false;
+      await tx.user.update({
         where: { id: resetToken.userId },
         data: { password: hashedPassword },
-      }),
-      prisma.passwordResetToken.update({
-        where: { id: resetToken.id },
-        data: {
-          used: true,
-          usedAt: new Date(),
-        },
-      }),
-    ]);
+      });
+      return true;
+    });
+
+    if (!claimed) {
+      return NextResponse.json(
+        { error: 'Reset token has already been used' },
+        { status: 400 }
+      );
+    }
 
     // Log audit
     await logPasswordResetCompleted(
