@@ -10,6 +10,7 @@ import {
 import { canAccessAdminPanel } from '@/lib/auth-utils';
 
 import { prisma } from '@/lib/prisma';
+import { isEmailTaken, normalizeEmail } from '@/lib/login-email';
 
 // GET /api/users - Get all users
 export async function GET(request: NextRequest) {
@@ -113,7 +114,8 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { email, password, name, role, tenantId, isActive, newTenantName } = body;
+    const { password, name, role, tenantId, isActive, newTenantName } = body;
+    const email = normalizeEmail(body.email);
 
     // Validation
     if (!email || !password || !name || !role) {
@@ -128,11 +130,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if user already exists
-    const existingUser = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (existingUser) {
+    if (await isEmailTaken(email)) {
       return NextResponse.json(
         { error: 'User with this email already exists' },
         { status: 400 }

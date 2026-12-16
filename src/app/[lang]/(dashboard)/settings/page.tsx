@@ -553,6 +553,7 @@ export default function SettingsPage() {
                         type="email"
                         value={editingUser.email || ''}
                         onChange={(e) => setEditingUser({...editingUser, email: e.target.value})}
+                        onBlur={(e) => setEditingUser({...editingUser, email: e.target.value.trim().toLowerCase()})}
                         className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand outline-none"
                         required
                       />
@@ -664,6 +665,7 @@ export default function SettingsPage() {
                         type="email"
                         value={newUser.email}
                         onChange={(e) => setNewUser({...newUser, email: e.target.value})}
+                        onBlur={(e) => setNewUser({...newUser, email: e.target.value.trim().toLowerCase()})}
                         className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand outline-none"
                         required
                       />

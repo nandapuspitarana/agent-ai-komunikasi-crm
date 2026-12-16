@@ -4,6 +4,7 @@ import { requireUser } from '@/lib/api-guard';
 import { prisma } from '@/lib/prisma';
 import { logUserCreated } from '@/lib/audit-logger';
 import { parseNewTenantInput } from '@/lib/admin-tenant-input';
+import { isEmailTaken } from '@/lib/login-email';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,12 +37,8 @@ export async function POST(request: NextRequest) {
   const { tenantName, subscription, aiEnabled, owner } = parsed.value;
 
   try {
-    // Login matches email case-sensitively, so legacy mixed-case rows must also block a lowercased duplicate.
-    const existing = await prisma.user.findFirst({
-      where: { email: { equals: owner.email, mode: 'insensitive' } },
-      select: { id: true },
-    });
-    if (existing) {
+    // Legacy mixed-case rows must also block a lowercased duplicate.
+    if (await isEmailTaken(owner.email)) {
       return emailTaken();
     }
 

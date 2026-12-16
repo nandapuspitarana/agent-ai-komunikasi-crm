@@ -9,6 +9,7 @@ import {
   getUserAuditLogs,
 } from '@/lib/audit-logger';
 import { canAccessAdminPanel } from '@/lib/auth-utils';
+import { isEmailTaken, normalizeEmail } from '@/lib/login-email';
 
 import { prisma } from '@/lib/prisma';
 
@@ -96,7 +97,8 @@ export async function PUT(
     const userId = (await params).id;
 
     const body = await request.json();
-    const { name, email, role, tenantId, isActive, avatarUrl } = body;
+    const { name, role, tenantId, isActive, avatarUrl } = body;
+    const email = normalizeEmail(body.email);
 
     // Get existing user
     const existingUser = await prisma.user.findUnique({
@@ -122,12 +124,9 @@ export async function PUT(
     }
 
     // Check if email is being changed and already exists
-    if (email && email !== existingUser.email) {
-      const emailExists = await prisma.user.findUnique({
-        where: { email },
-      });
-
-      if (emailExists) {
+    // A case-only change of the user's own email is not a conflict.
+    if (email && email !== existingUser.email.toLowerCase()) {
+      if (await isEmailTaken(email, userId)) {
         return NextResponse.json(
           { error: 'Email already in use' },
           { status: 400 }
