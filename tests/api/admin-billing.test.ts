@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   MAX_BILLING_DAYS,
   BillingPeriodError,
@@ -7,6 +7,7 @@ import {
   tenantLabel,
   DEFAULT_TENANT_LABELS,
   presetPeriod,
+  billingNow,
   zonedMidnightToUtc,
   mergeTenantUsage,
   needsRetentionWarning,
@@ -169,6 +170,34 @@ describe('presetPeriod', () => {
   it('last_month handles short months and year rollover', () => {
     expect(presetPeriod('last_month', JKT, new Date('2026-03-10T00:00:00Z'))).toEqual({ from: '2026-02-01', to: '2026-02-28' });
     expect(presetPeriod('last_month', 'UTC', new Date('2026-01-05T00:00:00Z'))).toEqual({ from: '2025-12-01', to: '2025-12-31' });
+  });
+});
+
+describe('billingNow (E2E clock pin for the server-side default period)', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('is undefined when BILLING_E2E_NOW is not set, so resolvePeriod uses the real clock', () => {
+    vi.stubEnv('BILLING_E2E_NOW', '');
+    expect(billingNow()).toBeUndefined();
+  });
+
+  it('returns the pinned instant outside production', () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.stubEnv('BILLING_E2E_NOW', '2026-11-20T10:00:00+07:00');
+    expect(billingNow()?.toISOString()).toBe('2026-11-20T03:00:00.000Z');
+    expect(resolvePeriod(null, null, JKT, billingNow())).toMatchObject({ from: '2026-11-01', to: '2026-11-30' });
+  });
+
+  it('is ignored in production, even when the variable leaks into the environment', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('BILLING_E2E_NOW', '2026-11-20T10:00:00+07:00');
+    expect(billingNow()).toBeUndefined();
+  });
+
+  it('ignores a value that is not a date', () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.stubEnv('BILLING_E2E_NOW', 'yesterday');
+    expect(billingNow()).toBeUndefined();
   });
 });
 

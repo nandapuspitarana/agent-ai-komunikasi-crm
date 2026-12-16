@@ -1,4 +1,5 @@
-import { test, expect, type Page, type Request, type Response } from '@playwright/test';
+import { type Page, type Request, type Response } from '@playwright/test';
+import { test, expect } from './test-base';
 import { USERS, apiLogin, dictionary, shot, stub } from './helpers';
 
 // Sidebar links keep the locale and navigate client-side (no middleware 307, no new document),

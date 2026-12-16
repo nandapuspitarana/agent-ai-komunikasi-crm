@@ -11,6 +11,9 @@ export PUBLIC_BASE_URL='http://localhost:3901'
 export AUTH_SECRET='billing-e2e-throwaway-secret-0123456789abcdef'
 export AUTH_TRUST_HOST='true'
 export BILLING_TIMEZONE='Asia/Jakarta'
+# Pin "today" inside the seeded month for the API's default period (billingNow());
+# the browser clock is pinned to the same instant in test-base.ts.
+export BILLING_E2E_NOW='2026-11-20T10:00:00+07:00'
 # Browser-side Supabase realtime: point at a closed local port so nothing reaches a real Supabase
 export NEXT_PUBLIC_SUPABASE_URL='http://127.0.0.1:9'
 export NEXT_PUBLIC_SUPABASE_ANON_KEY='billing-e2e-dummy-anon-key'

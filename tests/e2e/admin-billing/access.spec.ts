@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './test-base';
 import { USERS, PASSWORD, apiLogin, shot, stub } from './helpers';
 
 test.describe('access control', () => {

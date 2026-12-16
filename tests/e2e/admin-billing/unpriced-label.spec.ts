@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './test-base';
 import { USERS, apiLogin, dictionary, shot, stub } from './helpers';
 
 // The proxy reports calls without a model name as the sentinel "(unknown)" in unpriced_models.

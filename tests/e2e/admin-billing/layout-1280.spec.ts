@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { test } from './test-base';
 import * as fs from 'fs';
 import * as path from 'path';
 import { OUT_DIR, USERS, apiLogin, stub } from './helpers';
