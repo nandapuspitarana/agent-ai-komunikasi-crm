@@ -3,7 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
-import { User, MessageSquare, MapPin, Monitor, Smartphone, Globe, ChevronRight, ChevronDown, X, Phone, Mail, AlertCircle } from 'lucide-react';
+import { User, MessageSquare, MapPin, Monitor, Smartphone, Globe, ChevronLeft, ChevronRight, ChevronDown, X, Phone, Mail, AlertCircle } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { supabase, setRealtimeTokenSource, fetchRealtimeToken } from '@/lib/supabase-client';
 import { CannedResponses } from '@/components/inbox/CannedResponses';
@@ -71,7 +71,12 @@ export default function InboxPage() {
   const [agents, setAgents] = useState<{id: string, name: string}[]>([]);
   const [visitorInfo, setVisitorInfo] = useState<any | null>(null);
   const [visitorLoading, setVisitorLoading] = useState(false);
+  /** Wide layout (container ≥ @6xl): the lead panel is an inline column, shown by default. */
   const [showVisitorPanel, setShowVisitorPanel] = useState(true);
+  /** Narrower layout: the lead panel is an overlay drawer, closed by default. */
+  const [visitorOverlayOpen, setVisitorOverlayOpen] = useState(false);
+  /** Below @3xl only one pane fits: the conversation list or the open chat. */
+  const [mobilePane, setMobilePane] = useState<'list' | 'chat'>('list');
   const [sendingChat, setSendingChat] = useState<string | null>(null);
   const [sendErrorChat, setSendErrorChat] = useState<string | null>(null);
   const [unseenCount, setUnseenCount] = useState(0);
@@ -154,6 +159,8 @@ export default function InboxPage() {
           const fromUrl = urlParams.get(CHAT_PARAM);
           // Read the filter from the URL here: the `filter` state may not be applied yet on first load.
           const initialFilter = parseCategoryFilter(urlParams.get(CATEGORY_PARAM));
+          // A deep link to a conversation opens it straight away on narrow screens too.
+          if (fromUrl && data.some((c) => c.id === fromUrl)) setMobilePane('chat');
           setSelectedChat((current) => {
             if (current) return current;
             if (fromUrl && data.some((c) => c.id === fromUrl)) return fromUrl;
@@ -653,9 +660,13 @@ export default function InboxPage() {
   };
 
   return (
-    <div className="h-full flex bg-white relative">
-      {/* Sidebar List */}
-      <div className="w-80 shrink-0 border-r border-slate-200 flex flex-col">
+    <div className="@container h-full flex bg-white relative overflow-hidden">
+      {/* Sidebar List: full width below @3xl (one pane at a time), a fixed column above. */}
+      <div
+        className={`w-full @3xl:w-72 @5xl:w-80 shrink-0 @3xl:border-r border-slate-200 flex flex-col ${
+          mobilePane === 'chat' ? '@max-3xl:hidden' : ''
+        }`}
+      >
         <div className="p-4 border-b border-slate-200 bg-slate-50">
           <h2 className="font-semibold text-slate-800">{t('inbox', 'omniInbox')}</h2>
           {isLoading ? (
@@ -689,7 +700,7 @@ export default function InboxPage() {
               <button
                 type="button"
                 key={chat.id}
-                onClick={() => selectChat(chat.id)}
+                onClick={() => { selectChat(chat.id); setMobilePane('chat'); }}
                 aria-current={isSelected ? 'true' : undefined}
                 className={`conversation-item block w-full text-left p-4 border-b border-slate-100 cursor-pointer transition-colors duration-150 outline-none focus-visible:bg-slate-100 ${
                   isSelected
@@ -751,7 +762,7 @@ export default function InboxPage() {
       </div>
 
       {/* Chat Area */}
-      <div className="flex-1 min-w-0 flex flex-col bg-slate-50/50">
+      <div className={`flex-1 min-w-0 flex flex-col bg-slate-50/50 ${mobilePane === 'list' ? '@max-3xl:hidden' : ''}`}>
         {isLoading ? (
           <>
             <div className="p-4 bg-white border-b border-slate-200 flex items-center gap-3" aria-hidden="true">
@@ -768,8 +779,17 @@ export default function InboxPage() {
           </>
         ) : activeChat ? (
           <>
-            <div className="p-4 bg-white border-b border-slate-200 flex items-center justify-between shadow-sm z-10 gap-3">
+            <div className="p-3 @3xl:p-4 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between shadow-sm z-10 gap-x-3 gap-y-2">
               <div className="flex flex-1 basis-0 items-center min-w-[8rem]">
+                <button
+                  type="button"
+                  onClick={() => { setMobilePane('list'); setVisitorOverlayOpen(false); }}
+                  aria-label={t('common', 'back')}
+                  title={t('common', 'back')}
+                  className="@3xl:hidden -ml-1 mr-1 p-1.5 shrink-0 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+                >
+                  <ChevronLeft size={20} />
+                </button>
                 <div className="w-10 h-10 shrink-0 bg-brand-bg text-brand-hover rounded-full flex items-center justify-center mr-3 shadow-inner">
                   <User size={20} />
                 </div>
@@ -950,15 +970,38 @@ export default function InboxPage() {
       </div>
 
       {/* Right Panel: Visitor Info */}
-      {showVisitorPanel && selectedChat && !isLoading && (
-        <div className="w-72 shrink-0 border-l border-slate-200 flex flex-col overflow-y-auto scroll-thin bg-slate-50 animate-in fade-in slide-in-from-right-4 duration-200">
+      {/* Narrow layout: the lead panel overlays the chat; tapping outside closes it. */}
+      {visitorOverlayOpen && selectedChat && !isLoading && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={() => setVisitorOverlayOpen(false)}
+          className="@6xl:hidden absolute inset-0 z-20 bg-slate-900/20 animate-in fade-in duration-200"
+        />
+      )}
+      {(showVisitorPanel || visitorOverlayOpen) && selectedChat && !isLoading && (
+        <div
+          className={`w-72 shrink-0 border-l border-slate-200 flex-col overflow-y-auto scroll-thin bg-slate-50 animate-in fade-in slide-in-from-right-4 duration-200 @max-6xl:absolute @max-6xl:inset-y-0 @max-6xl:right-0 @max-6xl:z-30 @max-6xl:max-w-[90%] @max-6xl:shadow-xl ${
+            visitorOverlayOpen ? 'flex' : 'hidden'
+          } ${showVisitorPanel ? '@6xl:flex' : '@6xl:hidden'}`}
+        >
           <div className="p-4 border-b border-slate-200 bg-white flex items-center justify-between">
             <h3 className="font-semibold text-slate-800 text-sm">Info Prospek</h3>
+            {/* Two close buttons: each layout closes its own panel state. */}
+            <button
+              onClick={() => setVisitorOverlayOpen(false)}
+              aria-label={t('inbox', 'hideLeadInfo')}
+              title={t('inbox', 'hideLeadInfo')}
+              className="@6xl:hidden p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded transition-colors"
+            >
+              <X size={14} />
+            </button>
             <button
               onClick={() => setShowVisitorPanel(false)}
               aria-label={t('inbox', 'hideLeadInfo')}
               title={t('inbox', 'hideLeadInfo')}
-              className="p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded transition-colors"
+              className="hidden @6xl:inline-flex p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded transition-colors"
             >
               <X size={14} />
             </button>
@@ -1081,11 +1124,23 @@ export default function InboxPage() {
         </div>
       )}
 
-      {/* Toggle button when panel is hidden */}
-      {!showVisitorPanel && selectedChat && (
+      {/* Toggle buttons when the panel is hidden: the overlay one below @6xl, the inline one above. */}
+      {!visitorOverlayOpen && selectedChat && !isLoading && (
+        <button
+          onClick={() => setVisitorOverlayOpen(true)}
+          className={`@6xl:hidden absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white border border-slate-200 shadow-md rounded-l-lg p-2 text-slate-500 hover:text-brand hover:border-brand transition-colors animate-in fade-in slide-in-from-right-2 duration-200 ${
+            mobilePane === 'list' ? '@max-3xl:hidden' : ''
+          }`}
+          title={t('inbox', 'showLeadInfo')}
+          aria-label={t('inbox', 'showLeadInfo')}
+        >
+          <User size={16} />
+        </button>
+      )}
+      {!showVisitorPanel && selectedChat && !isLoading && (
         <button
           onClick={() => setShowVisitorPanel(true)}
-          className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white border border-slate-200 shadow-md rounded-l-lg p-2 text-slate-500 hover:text-brand hover:border-brand transition-colors animate-in fade-in slide-in-from-right-2 duration-200"
+          className="hidden @6xl:block absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white border border-slate-200 shadow-md rounded-l-lg p-2 text-slate-500 hover:text-brand hover:border-brand transition-colors animate-in fade-in slide-in-from-right-2 duration-200"
           title={t('inbox', 'showLeadInfo')}
           aria-label={t('inbox', 'showLeadInfo')}
         >

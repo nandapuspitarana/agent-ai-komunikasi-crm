@@ -46,8 +46,8 @@ export function ThreadSkeleton() {
 /** Whole inbox while its route loads: same columns as the page's own loading state, so nothing shifts. */
 export function InboxPageSkeleton({ title }: { title: string }) {
   return (
-    <div className="h-full flex bg-white" aria-busy="true">
-      <div className="w-80 shrink-0 border-r border-slate-200 flex flex-col">
+    <div className="@container h-full flex bg-white overflow-hidden" aria-busy="true">
+      <div className="w-full @3xl:w-72 @5xl:w-80 shrink-0 @3xl:border-r border-slate-200 flex flex-col">
         <div className="p-4 border-b border-slate-200 bg-slate-50">
           <h2 className="font-semibold text-slate-800">{title}</h2>
           <Skeleton className="h-3 w-32 mt-1.5" />
@@ -56,7 +56,7 @@ export function InboxPageSkeleton({ title }: { title: string }) {
           <ConversationListSkeleton />
         </div>
       </div>
-      <div className="flex-1 min-w-0 flex flex-col bg-slate-50/50">
+      <div className="flex-1 min-w-0 flex-col bg-slate-50/50 hidden @3xl:flex">
         <div className="p-4 bg-white border-b border-slate-200 flex items-center gap-3" aria-hidden="true">
           <Skeleton className="w-10 h-10 rounded-full" />
           <div className="space-y-2">
