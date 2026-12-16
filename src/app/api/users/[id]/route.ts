@@ -13,6 +13,28 @@ import { isEmailTaken, normalizeEmail } from '@/lib/login-email';
 
 import { prisma } from '@/lib/prisma';
 
+type Actor = { id: string; role: string; tenantId?: string | null };
+type Target = { id: string; role: string; tenantId: string | null };
+
+/**
+ * Whether `actor` may act on the account `target`.
+ *  - SUPER_ADMIN: anyone.
+ *  - BUSINESS_PARTNER: only with a tenant of their own, and then only the AGENTs of that tenant, plus
+ *    themselves when `allowSelf` (never another partner or an admin: a partner who could change another
+ *    partner's email could take over that account through a password reset).
+ *  - Everyone else: themselves when `allowSelf`.
+ * Tenants are never compared when the actor has none, so a tenantless account cannot match tenantless rows.
+ */
+function canActOnUser(actor: Actor, target: Target, { allowSelf }: { allowSelf: boolean }): boolean {
+  if (actor.role === 'SUPER_ADMIN') return true;
+  if (actor.role === 'BUSINESS_PARTNER') {
+    if (!actor.tenantId) return false;
+    if (allowSelf && actor.id === target.id) return true;
+    return target.role === 'AGENT' && target.tenantId === actor.tenantId;
+  }
+  return allowSelf && actor.id === target.id;
+}
+
 // GET /api/users/[id] - Get single user with audit logs
 export async function GET(
   request: NextRequest,
@@ -53,16 +75,7 @@ export async function GET(
     }
 
     // Check access
-    let isAllowed = false;
-    if (session.user.role === 'SUPER_ADMIN') {
-      isAllowed = true;
-    } else if (session.user.id === userId) {
-      isAllowed = true;
-    } else if (session.user.role === 'BUSINESS_PARTNER' && user.tenantId === session.user.tenantId) {
-      isAllowed = true;
-    }
-
-    if (!isAllowed) {
+    if (!canActOnUser(session.user, user, { allowSelf: true })) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
@@ -110,16 +123,7 @@ export async function PUT(
     }
 
     // Check access
-    let isAllowed = false;
-    if (session.user.role === 'SUPER_ADMIN') {
-      isAllowed = true;
-    } else if (session.user.id === userId) {
-      isAllowed = true;
-    } else if (session.user.role === 'BUSINESS_PARTNER' && existingUser.tenantId === session.user.tenantId) {
-      isAllowed = true;
-    }
-
-    if (!isAllowed) {
+    if (!canActOnUser(session.user, existingUser, { allowSelf: true })) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
@@ -142,12 +146,12 @@ export async function PUT(
     if (avatarUrl !== undefined) updateData.avatarUrl = avatarUrl;
 
     // Only Super Admin can change role and tenantId
-    // Business Partner can only change isActive status of their agents
+    // Business Partner can only change isActive status of their agents (not their own account)
     if (session.user.role === 'SUPER_ADMIN') {
       if (role !== undefined) updateData.role = role;
       if (isActive !== undefined) updateData.isActive = isActive;
       if (tenantId !== undefined) updateData.tenantId = tenantId;
-    } else if (session.user.role === 'BUSINESS_PARTNER') {
+    } else if (session.user.role === 'BUSINESS_PARTNER' && existingUser.role === 'AGENT' && session.user.id !== userId) {
       if (isActive !== undefined) updateData.isActive = isActive;
     }
 
@@ -253,15 +257,9 @@ export async function DELETE(
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    // Check access
-    let isAllowed = false;
-    if (session.user.role === 'SUPER_ADMIN') {
-      isAllowed = true;
-    } else if (session.user.role === 'BUSINESS_PARTNER' && user.tenantId === session.user.tenantId) {
-      isAllowed = true;
-    }
-
-    if (!isAllowed) {
+    // Check access: a Business Partner may only remove the agents of their own tenant (they can only
+    // create agents, too); self-deletion was refused above.
+    if (!canActOnUser(session.user, user, { allowSelf: false })) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 

@@ -24,6 +24,9 @@
     "language": "Bahasa"
   },
   "dashboard": {
+    "noLeaderboard": "Belum ada chat yang diselesaikan. Papan peringkat terisi saat agen dan bot AI menyelesaikan chat.",
+    "aiCostLive": "Terhubung Langsung",
+    "aiCostOffline": "Tidak terhubung",
     "title": "Dasbor",
     "subtitle": "Pantau kinerja agen dan kepuasan klien Anda.",
     "tabOverview": "Ikhtisar",
@@ -236,6 +239,10 @@
     "auditLogsTitle": "Log Audit",
     "loadingAudit": "Memuat log audit...",
     "noAudit": "Tidak ada log audit yang ditemukan",
+    "deleteUser": "Hapus pengguna",
+    "confirmDeleteUser": "Hapus pengguna {name}? Tindakan ini tidak dapat dibatalkan.",
+    "deleteUserFailed": "Gagal menghapus pengguna",
+    "auditLoadError": "Log audit tidak dapat dimuat. Silakan coba lagi.",
     "tenantLanguage": "Bahasa Utama Tenant",
     "tenantLanguageDesc": "Pilih bahasa utama tenant. Pesan balasan bot, form laporan, dan SDK mobile akan otomatis menggunakan bahasa ini.",
     "brandLogo": "Logo Merek",
@@ -357,6 +364,10 @@
     "openChat": "Buka chat"
   },
   "visitors": {
+    "prevPage": "Sebelumnya",
+    "nextPage": "Berikutnya",
+    "pageInfo": "Menampilkan {from}–{to} dari {total}",
+    "pagination": "Halaman pengunjung",
     "title": "Daftar Prospek",
     "subtitle": "Lacak intelijen, klasifikasi AI, dan skor prospek.",
     "searchPlaceholder": "Cari berdasarkan nama, email, atau telepon...",

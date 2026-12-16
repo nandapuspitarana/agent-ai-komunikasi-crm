@@ -24,6 +24,9 @@
     "language": "ภาษา"
   },
   "dashboard": {
+    "noLeaderboard": "ยังไม่มีแชทที่แก้ไขแล้ว กระดานผู้นำจะแสดงข้อมูลเมื่อเอเจนต์และบอท AI แก้ไขแชท",
+    "aiCostLive": "เชื่อมต่อแบบเรียลไทม์",
+    "aiCostOffline": "ไม่ได้เชื่อมต่อ",
     "title": "แดชบอร์ด",
     "subtitle": "ตรวจสอบประสิทธิภาพของเอเจนต์และความพึงพอใจของลูกค้า",
     "tabOverview": "ภาพรวม",
@@ -220,7 +223,11 @@
     "creating": "กำลังสร้าง...",
     "auditLogsTitle": "บันทึกการตรวจสอบ",
     "loadingAudit": "กำลังโหลดบันทึกการตรวจสอบ...",
-    "noAudit": "ไม่พบบันทึกการตรวจสอบ"
+    "noAudit": "ไม่พบบันทึกการตรวจสอบ",
+    "deleteUser": "ลบผู้ใช้",
+    "confirmDeleteUser": "ลบผู้ใช้ {name} หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้",
+    "deleteUserFailed": "ลบผู้ใช้ไม่สำเร็จ",
+    "auditLoadError": "ไม่สามารถโหลดบันทึกการตรวจสอบได้ โปรดลองอีกครั้ง"
   },
   "integration": {
     "title": "การรวมเว็บไซต์",
@@ -258,6 +265,10 @@
     "openChat": "Open chat"
   },
   "visitors": {
+    "prevPage": "ก่อนหน้า",
+    "nextPage": "ถัดไป",
+    "pageInfo": "แสดง {from}–{to} จาก {total}",
+    "pagination": "หน้าผู้เยี่ยมชม",
     "title": "Visitors & Leads",
     "subtitle": "Track visitor intelligence, AI classification, and lead scores.",
     "searchPlaceholder": "Search by name, email, or phone...",

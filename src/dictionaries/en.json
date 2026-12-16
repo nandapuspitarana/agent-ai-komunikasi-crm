@@ -24,6 +24,9 @@
     "language": "Language"
   },
   "dashboard": {
+    "noLeaderboard": "No resolved chats yet. The leaderboard fills up as agents and the AI bot resolve chats.",
+    "aiCostLive": "Live Connected",
+    "aiCostOffline": "Not connected",
     "title": "Dashboard",
     "subtitle": "Monitor your agent performance and client satisfaction.",
     "tabOverview": "Overview",
@@ -236,6 +239,10 @@
     "auditLogsTitle": "Audit Logs",
     "loadingAudit": "Loading audit logs...",
     "noAudit": "No audit logs found",
+    "deleteUser": "Delete user",
+    "confirmDeleteUser": "Delete user {name}? This cannot be undone.",
+    "deleteUserFailed": "Failed to delete user",
+    "auditLoadError": "Could not load the audit logs. Please try again.",
     "tenantLanguage": "Tenant Primary Language",
     "tenantLanguageDesc": "Select tenant primary language. Bot auto-replies, issue report forms, and mobile SDK will automatically use this language.",
     "brandLogo": "Brand Logo",
@@ -357,6 +364,10 @@
     "openChat": "Open chat"
   },
   "visitors": {
+    "prevPage": "Previous",
+    "nextPage": "Next",
+    "pageInfo": "Showing {from}–{to} of {total}",
+    "pagination": "Visitor pages",
     "title": "Visitors & Leads",
     "subtitle": "Track visitor intelligence, AI classification, and lead scores.",
     "searchPlaceholder": "Search by name, email, or phone...",

@@ -24,6 +24,9 @@
     "language": "언어"
   },
   "dashboard": {
+    "noLeaderboard": "아직 해결된 채팅이 없습니다. 상담원과 AI 봇이 채팅을 해결하면 순위표가 채워집니다.",
+    "aiCostLive": "실시간 연결됨",
+    "aiCostOffline": "연결되지 않음",
     "title": "대시보드",
     "subtitle": "에이전트 실적 및 고객 만족도를 모니터링하세요.",
     "tabOverview": "개요",
@@ -220,7 +223,11 @@
     "creating": "생성 중...",
     "auditLogsTitle": "감사 로그",
     "loadingAudit": "감사 로그를 불러오는 중...",
-    "noAudit": "감사 로그를 찾을 수 없습니다"
+    "noAudit": "감사 로그를 찾을 수 없습니다",
+    "deleteUser": "사용자 삭제",
+    "confirmDeleteUser": "사용자 {name}을(를) 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+    "deleteUserFailed": "사용자를 삭제하지 못했습니다",
+    "auditLoadError": "감사 로그를 불러올 수 없습니다. 다시 시도해 주세요."
   },
   "integration": {
     "title": "웹사이트 통합",
@@ -258,6 +265,10 @@
     "openChat": "Open chat"
   },
   "visitors": {
+    "prevPage": "이전",
+    "nextPage": "다음",
+    "pageInfo": "전체 {total}명 중 {from}–{to}",
+    "pagination": "방문자 페이지",
     "title": "Visitors & Leads",
     "subtitle": "Track visitor intelligence, AI classification, and lead scores.",
     "searchPlaceholder": "Search by name, email, or phone...",

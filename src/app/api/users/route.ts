@@ -12,6 +12,8 @@ import { canAccessAdminPanel } from '@/lib/auth-utils';
 import { prisma } from '@/lib/prisma';
 import { isEmailTaken, normalizeEmail } from '@/lib/login-email';
 
+const MIN_PASSWORD_LENGTH = 8;
+
 // GET /api/users - Get all users
 export async function GET(request: NextRequest) {
   try {
@@ -121,6 +123,14 @@ export async function POST(request: NextRequest) {
     if (!email || !password || !name || !role) {
       return NextResponse.json(
         { error: 'Missing required fields' },
+        { status: 400 }
+      );
+    }
+
+    // Same rule as /api/users/[id]/change-password
+    if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
+      return NextResponse.json(
+        { error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters` },
         { status: 400 }
       );
     }

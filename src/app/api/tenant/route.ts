@@ -1,20 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/auth';
+import { requireUser, ROLES_MANAGE, type AppRole, type SessionUser } from '@/lib/api-guard';
+import { redactTenantSecrets } from '@/lib/tenant-secrets';
 
 import { prisma } from '@/lib/prisma';
 
+/** The tenant the user works on; SUPER_ADMIN without a tenant falls back to the first tenant. */
+async function resolveTenantId(user: SessionUser): Promise<string | null> {
+  let tenantId = (user as any).tenantId as string | null | undefined;
+  if (!tenantId && user.role === 'SUPER_ADMIN') {
+    const firstTenant = await prisma.tenant.findFirst();
+    tenantId = firstTenant?.id || null;
+  }
+  return tenantId || null;
+}
+
 export async function GET(req: NextRequest) {
   try {
-    const session = await auth();
-    if (!session || !session.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const guard = await requireUser({ requireTenant: false });
+    if (!guard.ok) return guard.response;
+    const user = guard.user;
 
-    let tenantId = (session.user as any).tenantId;
-    if (!tenantId && (session.user as any).role === 'SUPER_ADMIN') {
-      const firstTenant = await prisma.tenant.findFirst();
-      tenantId = firstTenant?.id || null;
-    }
+    const tenantId = await resolveTenantId(user);
 
     if (!tenantId) {
       return NextResponse.json({ error: 'Unauthorized: No tenant assigned' }, { status: 401 });
@@ -43,7 +49,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Tenant not found' }, { status: 404 });
     }
 
-    return NextResponse.json({ tenant });
+    // Mail credentials (SMTP / Gmail passwords, Azure client secret) only go to users who manage the settings.
+    const canManage = ROLES_MANAGE.includes(user.role as AppRole);
+    return NextResponse.json({ tenant: canManage ? tenant : redactTenantSecrets(tenant) });
   } catch (error: any) {
     console.error('[Tenant GET Error]', error);
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -52,16 +60,11 @@ export async function GET(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
-    const session = await auth();
-    if (!session || !session.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    // Only the tenant's BUSINESS_PARTNER (own tenant) or a SUPER_ADMIN may change tenant settings.
+    const guard = await requireUser({ roles: ROLES_MANAGE, requireTenant: false });
+    if (!guard.ok) return guard.response;
 
-    let tenantId = (session.user as any).tenantId;
-    if (!tenantId && (session.user as any).role === 'SUPER_ADMIN') {
-      const firstTenant = await prisma.tenant.findFirst();
-      tenantId = firstTenant?.id || null;
-    }
+    const tenantId = await resolveTenantId(guard.user);
 
     if (!tenantId) {
       return NextResponse.json({ error: 'Unauthorized: No tenant assigned' }, { status: 401 });
