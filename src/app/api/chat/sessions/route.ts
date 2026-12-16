@@ -3,6 +3,7 @@ import { auth } from '@/auth';
 
 import { prisma } from '@/lib/prisma';
 import { messagePreview } from '@/lib/message-preview';
+import { toInboxSender } from '@/lib/inbox-sender';
 
 export async function GET(req: NextRequest) {
   try {
@@ -65,7 +66,7 @@ export async function GET(req: NextRequest) {
         messages: session.messages.map(msg => ({
           id: msg.id,
           text: msg.content,
-          sender: msg.senderType === 'user' ? 'user' : 'agent',
+          sender: toInboxSender(msg.senderType),
           timestamp: msg.createdAt
         })),
         preview: lastMessage ? messagePreview(lastMessage.content) : 'No messages yet',

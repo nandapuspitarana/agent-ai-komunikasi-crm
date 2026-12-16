@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 
 import { prisma } from '@/lib/prisma';
+import { canTakeOverChats, isHandledByAnother } from '@/lib/inbox-permissions';
 
 export async function POST(
   req: NextRequest,
@@ -25,6 +26,11 @@ export async function POST(
 
     if (!chatSession || chatSession.tenantId !== session.user.tenantId) {
       return NextResponse.json({ error: 'Session not found' }, { status: 404 });
+    }
+
+    // Another agent's conversation is monitor-only for an agent; partners and admins may close it.
+    if (isHandledByAnother(chatSession, session.user.id) && !canTakeOverChats(session.user.role)) {
+      return NextResponse.json({ error: 'Forbidden. This chat is handled by another agent.' }, { status: 403 });
     }
 
     // Update status to closed

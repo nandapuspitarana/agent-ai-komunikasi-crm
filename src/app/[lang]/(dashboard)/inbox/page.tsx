@@ -14,6 +14,8 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useTranslation } from '@/lib/i18n/I18nContext';
 import { messagePreview } from '@/lib/message-preview';
 import { sanitizeMessageHtml } from '@/lib/sanitize-message-html';
+import { toInboxSender } from '@/lib/inbox-sender';
+import { isHandledByAnother } from '@/lib/inbox-permissions';
 import {
   countByCategory,
   parseCategoryFilter,
@@ -215,7 +217,7 @@ export default function InboxPage() {
                 const merged = mergeIncomingMessage(messages, {
                   id: data.id || (Date.now().toString() + Math.random()),
                   text: data.content,
-                  sender: data.senderType,
+                  sender: toInboxSender(data.senderType),
                   timestamp: new Date(data.createdAt || Date.now()).toISOString()
                 });
                 if (merged === messages) return chat;
@@ -604,7 +606,7 @@ export default function InboxPage() {
       );
     }
 
-    if (chat.status === 'agent' && chat.assignedAgentId && chat.assignedAgentId !== userId) {
+    if (isHandledByAnother(chat, userId)) {
       return (
         <div className="p-4 bg-slate-50 border-t border-slate-200 text-center text-slate-500 text-sm">
           {t('inbox', 'handledByAnother')} <span className="font-semibold text-slate-700">{chat.assignedAgentName || 'another agent'}</span>. {t('inbox', 'monitorOnly')}
@@ -847,7 +849,7 @@ export default function InboxPage() {
                     {t('inbox', 'aiIntervention')}
                   </button>
                 )}
-                {(activeChat.status === 'agent' || activeChat.status === 'queue') && (
+                {(activeChat.status === 'agent' || activeChat.status === 'queue') && (canManage || !isHandledByAnother(activeChat, userId)) && (
                   <button
                     onClick={() => handleCloseChat(activeChat.id)}
                     className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 text-xs font-semibold rounded-lg transition-[background-color,transform] duration-150 shadow-sm flex items-center border border-slate-300"
@@ -910,7 +912,7 @@ export default function InboxPage() {
 
                     return (
                       <div key={key} className={`flex ${isAgent ? 'justify-end' : 'justify-start'}${enter}`}>
-                        <div className={`max-w-md p-3 rounded-2xl transition-opacity duration-200 ${msg.pending ? 'opacity-70' : ''} ${
+                        <div className={`max-w-md min-w-0 p-3 rounded-2xl transition-opacity duration-200 ${msg.pending ? 'opacity-70' : ''} ${
                           isAgent
                             ? 'bg-brand text-white rounded-br-sm shadow-sm'
                             : isBot
@@ -925,7 +927,7 @@ export default function InboxPage() {
                             </div>
                           )}
                           <div
-                            className="text-sm leading-relaxed whitespace-pre-wrap break-words chat-html-content"
+                            className="text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] chat-html-content"
                             dangerouslySetInnerHTML={{ __html: sanitizeMessageHtml(msg.text) }}
                           />
                           <p className={`text-xs mt-1 tabular-nums ${isAgent ? 'text-brand-bg' : 'text-slate-400'}`}>
