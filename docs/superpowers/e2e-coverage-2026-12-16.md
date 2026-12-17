@@ -115,12 +115,23 @@ Awalnya setiap bug punya test `test.fail()` dengan komentar `// BUG:`. Semua bug
   - Input halaman dan skor dibatasi.
 - Snippet WordPress memuat tenant id.
 
-### Masih terbuka / tindak lanjut
-- `wp-plugin/saas-crm-agent.php` masih memakai `default-tenant` sebagai nilai bawaan.
-- Di tab Knowledge, tombol Upload dan Hapus masih tampil untuk AGENT. API-nya sudah menolak dengan 403.
-- Halaman Settings mungkin masih menampilkan tombol edit untuk partner lain di tenant yang sama, padahal API-nya sekarang menolak dengan 403.
-- Middleware masih menyet `x-tenant-id` di respons, bukan di request yang diteruskan.
+### Keterbatasan yang ditutup setelah PR diperbarui (2026-12-16)
+- `wp-plugin/saas-crm-agent.php` tidak lagi jatuh ke `default-tenant`:
+  - Tenant ID dan Server URL diisi di Settings › CRM Agent Widget, atau lewat konstanta `SAAS_CRM_AGENT_TENANT_ID` / `SAAS_CRM_AGENT_API_URL` di `wp-config.php`.
+  - Selama Tenant ID kosong, widget tidak dipasang.
+  - Diuji dengan `php -l` dan harness WordPress tiruan.
+- Tab Knowledge di builder dan halaman `/knowledge` menyembunyikan Upload, Hapus, dan library dari AGENT.
+- Settings hanya menampilkan Edit untuk akun yang boleh diubah lewat API: diri sendiri dan agen tenant sendiri. Super Admin melihatnya untuk semua akun.
+- Middleware tidak lagi menaruh `x-tenant-id` di respons ke browser:
+  - Header itu kini dipasang di request yang diteruskan.
+  - Header `x-tenant-id` kiriman browser selalu dibuang.
+- Nama paket diseragamkan: `planLimitsFor()` di `src/middleware/usage.ts` memetakan `pro`/`premium` ke limit professional, dan nilai yang tak dikenal ke `free`. Seed memakai `pro`.
+- E2E baru: 1 test di `settings-users`, 1 di `knowledge`, 1 di `auth-middleware`.
+- Unit test baru: `tests/api/usage-plans.test.ts`.
+
+### Catatan deploy
 - Token reset yang dibuat sebelum deploy tidak berlaku lagi, karena sekarang disimpan sebagai hash. User cukup meminta link baru.
+- Situs WordPress yang memakai plugin lama tanpa mengubah tenant id perlu mengisi Tenant ID setelah update plugin. Sebelumnya situs itu diam-diam memakai tenant demo.
 
 ### Diamati tapi belum dijadikan test
 - Hapus dokumen di `/knowledge` tidak menghapus baris DB.
