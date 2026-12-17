@@ -204,32 +204,16 @@ export function ChatUI({
     const form = e.target as HTMLFormElement;
     // A message form must never navigate the widget.
     e.preventDefault();
-    const webhook = form.dataset?.formWebhook;
-    if (!webhook) return;
+    if (!form.classList?.contains('form-card')) return;
+    if (status === 'closed') return;
 
-    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
-    const resetButton = () => {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = 'Submit';
-      }
-    };
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = 'Sending...';
-    }
-    const data = Object.fromEntries(new FormData(form));
-    fetch(webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-      .then(() => {
-        alert('Thanks, your details were sent.');
-        form.reset();
-        resetButton();
-      })
-      .catch((err) => {
-        console.error(err);
-        alert('Sorry, we could not send your details. Please try again.');
-        resetButton();
-      });
+    const payload: Record<string, string> = {};
+    new FormData(form).forEach((value, key) => {
+      if (typeof value === 'string') payload[key] = value;
+    });
+    // ChatWindow posts it through /api/widget/form-proxy, which forwards it to the form's
+    // webhook (when it has one) and records it in the conversation so the agent sees it.
+    window.postMessage({ type: 'widget_form_submit', url: form.dataset?.formWebhook || '', payload }, '*');
   };
 
   const handleContactSubmit = async (e: React.FormEvent) => {

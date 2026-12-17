@@ -139,6 +139,9 @@
     "noDocsInLibrary": "ไม่มีเอกสารในคลัง"
   },
   "inbox": {
+    "formSubmitted": "ส่งแบบฟอร์มแล้ว",
+    "formFilledByVisitor": "✓ ผู้เยี่ยมชมส่งแล้ว",
+    "formNotSubmitted": "ยังไม่ได้ส่ง",
     "noMessages": "ยังไม่มีข้อความ",
     "typeMessage": "พิมพ์ข้อความหรือ / สำหรับเทมเพลต...",
     "selectConversation": "เลือกการสนทนาเพื่อเริ่มส่งข้อความ",

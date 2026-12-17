@@ -139,6 +139,9 @@
     "noDocsInLibrary": "라이브러리에 문서가 없습니다."
   },
   "inbox": {
+    "formSubmitted": "양식 제출됨",
+    "formFilledByVisitor": "✓ 방문자가 제출함",
+    "formNotSubmitted": "아직 제출되지 않음",
     "noMessages": "아직 메시지가 없습니다.",
     "typeMessage": "메시지를 입력하거나 /를 입력하여 템플릿 사용...",
     "selectConversation": "대화를 선택하여 메시징 시작",

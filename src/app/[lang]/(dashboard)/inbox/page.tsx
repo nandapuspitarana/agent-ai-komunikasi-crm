@@ -14,6 +14,8 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useTranslation } from '@/lib/i18n/I18nContext';
 import { messagePreview } from '@/lib/message-preview';
 import { sanitizeMessageHtml } from '@/lib/sanitize-message-html';
+import { decorateInboxHtml, parseFormSubmission, threadContext } from '@/lib/inbox-message-format';
+import { FormSubmissionCard } from '@/components/inbox/FormSubmissionCard';
 import { toInboxSender } from '@/lib/inbox-sender';
 import { isHandledByAnother } from '@/lib/inbox-permissions';
 import {
@@ -101,6 +103,12 @@ export default function InboxPage() {
   const activeChat = useMemo(
     () => (selectedChat ? chats.find((c) => c.id === selectedChat) ?? null : null),
     [chats, selectedChat]
+  );
+  // Transcript details: the visitor's form values and the quick reply they picked.
+  const messageContext = useMemo(() => threadContext(activeChat?.messages ?? []), [activeChat?.messages]);
+  const formLabels = useMemo(
+    () => ({ submitted: t('inbox', 'formFilledByVisitor'), notSubmitted: t('inbox', 'formNotSubmitted') }),
+    [t]
   );
   const messageCount = activeChat?.messages.length ?? 0;
   const lastMessage = activeChat?.messages[messageCount - 1];
@@ -891,9 +899,27 @@ export default function InboxPage() {
                   .chat-html-content .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
                   .chat-html-content .submit-btn { background: #3b82f6; color: white; border: none; border-radius: 6px; padding: 8px; width: 100%; font-size: 12px; font-weight: 600; cursor: pointer; margin-top: 4px; }
                   .chat-html-content .submit-btn:hover { background: #2563eb; }
+                  .chat-html-content .form-card_input:disabled { color: #0f172a; background: #fff; opacity: 1; cursor: default; }
+                  .chat-html-content button:disabled { cursor: default; }
+                  .chat-html-content .submit-btn:disabled, .chat-html-content .submit-btn:disabled:hover { background: #cbd5e1; color: #475569; }
+                  .chat-html-content .form-card_note { font-size: 11px; font-weight: 600; margin-top: 8px; }
+                  .chat-html-content .form-card_note[data-state=submitted] { color: #047857; }
+                  .chat-html-content .form-card_note[data-state=pending] { color: #b45309; }
+                  .chat-html-content .card-title { font-weight: 600; color: #0f172a; }
+                  .chat-html-content .cta-note { font-size: 12px; color: #64748b; margin-top: 6px; }
+                  .chat-html-content a { color: #1d4ed8; text-decoration: underline; text-underline-offset: 2px; }
+                  .bg-brand .chat-html-content a { color: inherit; }
+                  .chat-html-content button[data-chosen] { background: var(--color-brand); color: #fff; border-color: var(--color-brand); }
+                  .chat-html-content button[data-not-chosen] { opacity: 0.55; }
+                  /* Brand (agent) bubble: bot markup uses brand-colored text, which vanishes on the brand background. */
+                  .bg-brand .chat-html-content button { background: #fff; color: var(--color-brand); border-color: #fff; }
+                  .bg-brand .chat-html-content button[data-chosen] { background: #fff; color: var(--color-brand); box-shadow: 0 0 0 2px #fbbf24; }
+                  .bg-brand .chat-html-content .card-title { color: #fff; }
+                  .bg-brand .chat-html-content .cta-note { color: rgb(255 255 255 / 0.75); }
                 `}} />
                 {activeChat.messages.length > 0 ? (
                   activeChat.messages.map(msg => {
+                    const submission = msg.sender === 'user' ? parseFormSubmission(msg.text) : null;
                     const key = msg.key ?? msg.id;
                     const enter = baselineRef.current.ids.has(key) ? '' : ' animate-in fade-in slide-in-from-bottom-2 duration-200';
 
@@ -926,11 +952,20 @@ export default function InboxPage() {
                               </span>
                             </div>
                           )}
-                          <div
-                            className="text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] chat-html-content"
-                            dangerouslySetInnerHTML={{ __html: sanitizeMessageHtml(msg.text) }}
-                          />
-                          <p className={`text-xs mt-1 tabular-nums ${isAgent ? 'text-brand-bg' : 'text-slate-400'}`}>
+                          {submission ? (
+                            <FormSubmissionCard
+                              submission={submission}
+                              title={submission.kind === 'form' ? t('inbox', 'formSubmitted') : submission.title}
+                            />
+                          ) : (
+                            <div
+                              className="text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] chat-html-content"
+                              dangerouslySetInnerHTML={{
+                                __html: decorateInboxHtml(sanitizeMessageHtml(msg.text), messageContext.get(msg.id), formLabels),
+                              }}
+                            />
+                          )}
+                          <p className={`text-xs mt-1 tabular-nums ${isAgent ? 'text-white/70' : 'text-slate-400'}`}>
                             {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </p>
                         </div>

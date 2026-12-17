@@ -139,6 +139,9 @@
     "noDocsInLibrary": "库中没有文档。"
   },
   "inbox": {
+    "formSubmitted": "表单已提交",
+    "formFilledByVisitor": "✓ 访客已提交",
+    "formNotSubmitted": "尚未提交",
     "noMessages": "暂无消息。",
     "typeMessage": "输入消息或使用 / 呼出快捷回复...",
     "selectConversation": "选择一个对话开始聊天",

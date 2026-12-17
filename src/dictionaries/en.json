@@ -153,6 +153,9 @@
     "noDocsInLibrary": "No documents in Library."
   },
   "inbox": {
+    "formSubmitted": "Form submitted",
+    "formFilledByVisitor": "✓ Submitted by the visitor",
+    "formNotSubmitted": "Not submitted yet",
     "noMessages": "No messages yet.",
     "typeMessage": "Type a message or / for templates...",
     "selectConversation": "Select a conversation to start messaging",

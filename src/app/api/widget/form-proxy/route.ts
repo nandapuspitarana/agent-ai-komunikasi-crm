@@ -7,17 +7,24 @@ export async function POST(req: NextRequest) {
   try {
     const { url, payload, sessionId, tenantId } = await req.json();
 
-    if (!url || !payload) {
-      return NextResponse.json({ error: 'Missing url or payload' }, { status: 400 });
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      return NextResponse.json({ error: 'Missing payload' }, { status: 400 });
+    }
+    if (url && (typeof url !== 'string' || !/^https?:\/\//i.test(url))) {
+      return NextResponse.json({ error: 'Invalid url' }, { status: 400 });
     }
 
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
+    // A form without a webhook (built without one in the agent builder) is only recorded in
+    // the conversation, so the agent still sees what the visitor entered.
+    const response = url
+      ? await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        })
+      : null;
 
-    if (response.ok) {
+    if (!response || response.ok) {
       // Save form submission to DB if sessionId is provided
       if (sessionId) {
         const formSummary = Object.entries(payload)

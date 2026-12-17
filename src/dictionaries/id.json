@@ -153,6 +153,9 @@
     "noDocsInLibrary": "Tidak ada dokumen di Pustaka."
   },
   "inbox": {
+    "formSubmitted": "Form dikirim",
+    "formFilledByVisitor": "✓ Sudah diisi pengunjung",
+    "formNotSubmitted": "Belum diisi pengunjung",
     "noMessages": "Belum ada pesan.",
     "typeMessage": "Ketik pesan atau / untuk template...",
     "selectConversation": "Pilih percakapan untuk mulai mengirim pesan",
