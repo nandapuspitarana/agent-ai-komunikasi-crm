@@ -7,7 +7,8 @@
     "home": "หน้าแรก",
     "back": "กลับ",
     "send": "ส่ง",
-    "close": "ปิด"
+    "close": "ปิด",
+    "loading": "กำลังโหลด..."
   },
   "sidebar": {
     "overview": "ภาพรวม",
@@ -23,6 +24,9 @@
     "language": "ภาษา"
   },
   "dashboard": {
+    "noLeaderboard": "ยังไม่มีแชทที่แก้ไขแล้ว กระดานผู้นำจะแสดงข้อมูลเมื่อเอเจนต์และบอท AI แก้ไขแชท",
+    "aiCostLive": "เชื่อมต่อแบบเรียลไทม์",
+    "aiCostOffline": "ไม่ได้เชื่อมต่อ",
     "title": "แดชบอร์ด",
     "subtitle": "ตรวจสอบประสิทธิภาพของเอเจนต์และความพึงพอใจของลูกค้า",
     "tabOverview": "ภาพรวม",
@@ -135,6 +139,9 @@
     "noDocsInLibrary": "ไม่มีเอกสารในคลัง"
   },
   "inbox": {
+    "formSubmitted": "ส่งแบบฟอร์มแล้ว",
+    "formFilledByVisitor": "✓ ผู้เยี่ยมชมส่งแล้ว",
+    "formNotSubmitted": "ยังไม่ได้ส่ง",
     "noMessages": "ยังไม่มีข้อความ",
     "typeMessage": "พิมพ์ข้อความหรือ / สำหรับเทมเพลต...",
     "selectConversation": "เลือกการสนทนาเพื่อเริ่มส่งข้อความ",
@@ -151,7 +158,25 @@
     "active": "เปิดใช้งาน",
     "handledBy": "จัดการโดย:",
     "waitingForAgent": "กำลังรอเจ้าหน้าที่",
-    "omniInbox": "กล่องข้อความรวม"
+    "omniInbox": "กล่องข้อความรวม",
+    "newMessages": "ข้อความใหม่",
+    "sendFailed": "ส่งข้อความไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "dismiss": "ปิด",
+    "savedReplies": "คำตอบที่บันทึกไว้",
+    "showLeadInfo": "แสดงข้อมูลลูกค้าเป้าหมาย",
+    "hideLeadInfo": "ซ่อนข้อมูลลูกค้าเป้าหมาย",
+    "catAll": "ทั้งหมด",
+    "catTechnical": "เทคนิค",
+    "catSupport": "ซัพพอร์ต",
+    "catSales": "ฝ่ายขาย",
+    "catNone": "ยังไม่จัดหมวด",
+    "category": "ทีม",
+    "categoryNone": "ไม่มีทีม",
+    "categorySuggested": "แนะนำ",
+    "categoryApply": "ใช้",
+    "categoryBy": "โดย",
+    "categoryFailed": "เปลี่ยนทีมไม่สำเร็จ",
+    "categoryFilter": "กรองตามทีม"
   },
   "settings": {
     "selectFlow": "เลือกเอเจนต์ AI (Flow) ที่จะตอบกลับข้อความขาเข้า",
@@ -201,7 +226,11 @@
     "creating": "กำลังสร้าง...",
     "auditLogsTitle": "บันทึกการตรวจสอบ",
     "loadingAudit": "กำลังโหลดบันทึกการตรวจสอบ...",
-    "noAudit": "ไม่พบบันทึกการตรวจสอบ"
+    "noAudit": "ไม่พบบันทึกการตรวจสอบ",
+    "deleteUser": "ลบผู้ใช้",
+    "confirmDeleteUser": "ลบผู้ใช้ {name} หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้",
+    "deleteUserFailed": "ลบผู้ใช้ไม่สำเร็จ",
+    "auditLoadError": "ไม่สามารถโหลดบันทึกการตรวจสอบได้ โปรดลองอีกครั้ง"
   },
   "integration": {
     "title": "การรวมเว็บไซต์",
@@ -239,6 +268,10 @@
     "openChat": "Open chat"
   },
   "visitors": {
+    "prevPage": "ก่อนหน้า",
+    "nextPage": "ถัดไป",
+    "pageInfo": "แสดง {from}–{to} จาก {total}",
+    "pagination": "หน้าผู้เยี่ยมชม",
     "title": "Visitors & Leads",
     "subtitle": "Track visitor intelligence, AI classification, and lead scores.",
     "searchPlaceholder": "Search by name, email, or phone...",
@@ -374,6 +407,26 @@
     "roleSuperAdmin": "ผู้ดูแลระบบสูงสุด",
     "roleBusinessPartner": "พาร์ทเนอร์ธุรกิจ",
     "roleAgent": "เอเจนต์",
-    "httpErrorSuffix": "(HTTP {status})"
+    "httpErrorSuffix": "(HTTP {status})",
+    "addTenant": "เพิ่มผู้เช่า",
+    "addTenantTitle": "เพิ่มผู้เช่า",
+    "tenantSection": "ผู้เช่า",
+    "tenantNameLabel": "ชื่อผู้เช่า",
+    "planLabel": "แพ็กเกจ",
+    "planFree": "ฟรี",
+    "planPro": "โปร",
+    "aiEnabledLabel": "เปิดใช้งาน AI",
+    "ownerSection": "เจ้าของ (พาร์ทเนอร์ธุรกิจ)",
+    "ownerNameLabel": "ชื่อ",
+    "ownerEmailLabel": "อีเมล",
+    "ownerPasswordLabel": "รหัสผ่านเริ่มต้น",
+    "ownerPasswordHint": "อย่างน้อย 8 ตัวอักษร",
+    "cancel": "ยกเลิก",
+    "save": "บันทึก",
+    "saving": "กำลังบันทึก…",
+    "tenantCreated": "สร้างผู้เช่า {name} แล้ว เจ้าของลงชื่อเข้าใช้ด้วย {email}",
+    "errEmailTaken": "อีเมลนี้ถูกลงทะเบียนแล้ว",
+    "errInvalidInput": "โปรดตรวจสอบช่องที่ไฮไลต์",
+    "errCreateTenant": "ไม่สามารถสร้างผู้เช่าได้ โปรดลองอีกครั้ง"
   }
 }

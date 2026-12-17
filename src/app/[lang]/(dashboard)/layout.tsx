@@ -12,6 +12,7 @@ import UserMenu from '@/components/UserMenu';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { useTranslation } from '@/lib/i18n/I18nContext';
 import { findActiveNavItem, isNavActive, localizedHref } from '@/lib/dashboard-nav';
+import { PageSkeleton, Skeleton } from '@/components/ui/Skeleton';
 
 const NAV_ITEMS: Array<{
   href: string;
@@ -89,9 +90,10 @@ export default function DashboardLayout({
 
   useEffect(() => {
     if (status === 'unauthenticated') {
-      router.push('/login');
+      // Locale-prefixed, so it does not bounce through the middleware's locale redirect first.
+      router.push(localizedHref(locale, '/login'));
     }
-  }, [status, router]);
+  }, [status, router, locale]);
 
   useEffect(() => {
     if (status === 'authenticated') {
@@ -106,20 +108,13 @@ export default function DashboardLayout({
     }
   }, [status]);
 
-  if (status === 'loading') {
-    return (
-      <div className="flex h-screen items-center justify-center bg-slate-50">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-slate-200 border-t-brand rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-slate-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
   if (status === 'unauthenticated') {
     return null;
   }
+
+  // While the session loads, the shell (sidebar, header) is drawn at once and only the
+  // content area shows a skeleton, instead of a full-screen spinner that then swaps out.
+  const sessionLoading = status === 'loading';
 
   const tenant = (session?.user as any)?.tenant;
   const tenantId = (session?.user as any)?.tenantId;
@@ -219,8 +214,8 @@ export default function DashboardLayout({
               {t('sidebar', findActiveNavItem(NAV_ITEMS, pathname, locale)?.labelKey || 'overview')}
             </span>
           </div>
-          {session?.user && (
-            <div className="flex items-center gap-2 md:gap-4 shrink-0">
+          {session?.user ? (
+            <div className="flex items-center gap-2 md:gap-4 shrink-0 animate-in fade-in duration-200">
               <LanguageSwitcher />
               <UserMenu
                 user={{
@@ -230,12 +225,17 @@ export default function DashboardLayout({
                 tenant={tenant}
               />
             </div>
-          )}
+          ) : sessionLoading ? (
+            <div className="flex items-center gap-3 shrink-0" aria-hidden="true">
+              <Skeleton className="h-8 w-36 rounded-lg max-md:hidden" />
+              <Skeleton className="h-9 w-9 rounded-full" />
+            </div>
+          ) : null}
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 overflow-auto">
-          {children}
+        <main className="flex-1 overflow-auto scroll-thin">
+          {sessionLoading ? <PageSkeleton label={t('common', 'loading', 'Loading...')} /> : children}
         </main>
       </div>
     </div>

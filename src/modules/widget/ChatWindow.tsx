@@ -386,7 +386,7 @@ export function ChatWindow({
     const handleWindowMessage = async (event: MessageEvent) => {
       if (event.data?.type === 'widget_quick_reply' && event.data?.text) {
         sendMessageRef.current(event.data.text, typeof event.data.label === 'string' ? event.data.label : undefined);
-      } else if (event.data?.type === 'widget_form_submit' && event.data?.url && event.data?.payload) {
+      } else if (event.data?.type === 'widget_form_submit' && event.data?.payload && typeof event.data.payload === 'object') {
         try {
           const loadingMsg = event.data.loadingMessage || t('chatWidget', 'submittingForm', 'Submitting your details...');
           addMessage(loadingMsg, 'system');
@@ -394,7 +394,7 @@ export function ChatWindow({
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              url: event.data.url,
+              url: typeof event.data.url === 'string' ? event.data.url : '',
               payload: event.data.payload,
               sessionId: serverSessionId,
               tenantId: tenantId

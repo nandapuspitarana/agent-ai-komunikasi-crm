@@ -54,7 +54,7 @@ describe('admin dictionaries', () => {
   });
 
   it('id differs from en except for cognates and initialisms', () => {
-    const cognates = ['colTenant', 'colPlan', 'total', 'httpErrorSuffix', 'roleShortSuperAdmin', 'roleShortBusinessPartner', 'roleShortAgent', 'roleSuperAdmin'];
+    const cognates = ['colTenant', 'colPlan', 'total', 'httpErrorSuffix', 'roleShortSuperAdmin', 'roleShortBusinessPartner', 'roleShortAgent', 'roleSuperAdmin', 'planPro'];
     const same = Object.keys(dictionaries.en).filter((k) => dictionaries.id[k] === dictionaries.en[k]);
     expect(same.filter((k) => !cognates.includes(k))).toEqual([]);
   });

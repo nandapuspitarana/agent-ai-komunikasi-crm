@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { sessionId, content } = body;
 
-    if (!sessionId || !content) {
+    if (!sessionId || typeof content !== 'string' || !content.trim()) {
       return NextResponse.json({ error: 'Missing sessionId or content' }, { status: 400 });
     }
 

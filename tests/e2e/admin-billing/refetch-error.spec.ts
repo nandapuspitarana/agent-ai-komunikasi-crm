@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { test, expect } from './test-base';
 import { PERIODS, USERS, apiLogin, cardValue, dbActivity, dictionary, openAdmin, shot, stub, tableRows } from './helpers';
 
 // A refetch that fails after one good load must not wipe the table: search, sort and the expanded row survive,

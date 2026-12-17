@@ -36,6 +36,22 @@ export default function SettingsPage() {
   const { t } = useTranslation();
   const { data: session } = useSession();
   const [activeTab, setActiveTab] = useState<TabType>('account');
+
+  // Role-based access: AGENTs only manage their own account; tenant settings and users are for
+  // BUSINESS_PARTNER / SUPER_ADMIN; audit logs are Super-Admin only (GET /api/audit-logs).
+  const currentRole = (session?.user as any)?.role as string | undefined;
+  const currentUserId = session?.user?.id;
+  const isSuperAdmin = currentRole === 'SUPER_ADMIN';
+  const canManageSettings = isSuperAdmin || currentRole === 'BUSINESS_PARTNER';
+  /** Mirrors PUT /api/users/[id]: Super Admin for anyone, a Business Partner for their agents; never your own account. */
+  const canToggleActive = (user: any) =>
+    !!user && user.id !== currentUserId && (isSuperAdmin || (currentRole === 'BUSINESS_PARTNER' && user.role === 'AGENT'));
+  /** Mirrors PUT /api/users/[id] (canActOnUser): Super Admin for anyone, a Business Partner for themselves and their agents. */
+  const canEditUser = (user: any) =>
+    !!user && (isSuperAdmin || user.id === currentUserId || (currentRole === 'BUSINESS_PARTNER' && user.role === 'AGENT'));
+  /** Mirrors DELETE /api/users/[id]: Super Admin for anyone, a Business Partner for their agents; never yourself. */
+  const canDeleteUser = (user: any) =>
+    !!user && user.id !== currentUserId && (isSuperAdmin || (currentRole === 'BUSINESS_PARTNER' && user.role === 'AGENT'));
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -56,6 +72,8 @@ export default function SettingsPage() {
   // Audit logs state
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [auditLoading, setAuditLoading] = useState(false);
+  const [auditError, setAuditError] = useState<string | null>(null);
+  const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
 
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: '',
@@ -249,16 +267,45 @@ export default function SettingsPage() {
 
   const fetchAuditLogs = async () => {
     setAuditLoading(true);
+    setAuditError(null);
     try {
       const res = await fetch('/api/audit-logs?limit=20');
       if (res.ok) {
         const data = await res.json();
         setAuditLogs(data.logs || []);
+      } else {
+        // Do not pretend there are no logs when the request failed (e.g. 403)
+        setAuditLogs([]);
+        setAuditError(t('settings', 'auditLoadError', 'Could not load the audit logs. Please try again.'));
       }
     } catch (error) {
       console.error('Failed to fetch audit logs:', error);
+      setAuditLogs([]);
+      setAuditError(t('settings', 'auditLoadError', 'Could not load the audit logs. Please try again.'));
     } finally {
       setAuditLoading(false);
+    }
+  };
+
+  const handleDeleteUser = async (user: any) => {
+    if (!canDeleteUser(user)) return;
+    const label = user.name || user.email;
+    const question = t('settings', 'confirmDeleteUser', 'Delete user {name}? This cannot be undone.').replace('{name}', label);
+    if (!window.confirm(question)) return;
+    setDeletingUserId(user.id);
+    try {
+      const res = await fetch(`/api/users/${user.id}`, { method: 'DELETE' });
+      if (res.ok) {
+        fetchUsers();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || t('settings', 'deleteUserFailed', 'Failed to delete user'));
+      }
+    } catch (error) {
+      console.error(error);
+      alert(t('settings', 'deleteUserFailed', 'Failed to delete user'));
+    } finally {
+      setDeletingUserId(null);
     }
   };
 
@@ -293,14 +340,16 @@ export default function SettingsPage() {
     }
   };
 
-  const tabs = [
-    { id: 'account', label: t('settings', 'tabAccount'), icon: User },
-    { id: 'users', label: t('settings', 'tabUsers'), icon: Users },
-    { id: 'audit-logs', label: t('settings', 'tabAudit'), icon: LogOut },
-    { id: 'tenant', label: t('settings', 'tabTenant'), icon: Building2 },
-    { id: 'email-smtp', label: t('settings', 'tabEmail', 'Email & SMTP'), icon: Mail },
-    { id: 'visitors-config', label: 'Prospek', icon: UserSearch },
+  const allTabs = [
+    { id: 'account', label: t('settings', 'tabAccount'), icon: User, visible: true },
+    { id: 'users', label: t('settings', 'tabUsers'), icon: Users, visible: canManageSettings },
+    { id: 'audit-logs', label: t('settings', 'tabAudit'), icon: LogOut, visible: isSuperAdmin },
+    { id: 'tenant', label: t('settings', 'tabTenant'), icon: Building2, visible: canManageSettings },
+    { id: 'email-smtp', label: t('settings', 'tabEmail', 'Email & SMTP'), icon: Mail, visible: canManageSettings },
+    { id: 'visitors-config', label: 'Prospek', icon: UserSearch, visible: canManageSettings },
   ];
+  const tabs = allTabs.filter((tab) => tab.visible);
+  const isTabVisible = (id: TabType) => tabs.some((tab) => tab.id === id);
 
   return (
     <div className="p-8 max-w-6xl mx-auto">
@@ -450,7 +499,7 @@ export default function SettingsPage() {
         )}
 
         {/* Users Tab */}
-        {activeTab === 'users' && (
+        {activeTab === 'users' && isTabVisible('users') && (
           <div className="p-8">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-bold text-slate-900">{t('settings', 'userManagement')}</h2>
@@ -510,15 +559,27 @@ export default function SettingsPage() {
                           {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleDateString() : 'Never'}
                         </td>
                         <td className="px-4 py-3 text-right flex items-center justify-end gap-2">
-                          <button 
-                            onClick={() => setEditingUser(user)}
-                            className="p-2 text-brand hover:bg-brand-bg rounded-lg transition-colors"
-                          >
-                            <Edit2 size={16} />
-                          </button>
-                          <button className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-                            <Trash2 size={16} />
-                          </button>
+                          {canEditUser(user) && (
+                            <button
+                              onClick={() => setEditingUser(user)}
+                              title={t('settings', 'editUser')}
+                              aria-label={t('settings', 'editUser')}
+                              className="p-2 text-brand hover:bg-brand-bg rounded-lg transition-colors"
+                            >
+                              <Edit2 size={16} />
+                            </button>
+                          )}
+                          {canDeleteUser(user) && (
+                            <button
+                              onClick={() => handleDeleteUser(user)}
+                              disabled={deletingUserId === user.id}
+                              title={t('settings', 'deleteUser', 'Delete user')}
+                              aria-label={t('settings', 'deleteUser', 'Delete user')}
+                              className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -553,6 +614,7 @@ export default function SettingsPage() {
                         type="email"
                         value={editingUser.email || ''}
                         onChange={(e) => setEditingUser({...editingUser, email: e.target.value})}
+                        onBlur={(e) => setEditingUser({...editingUser, email: e.target.value.trim().toLowerCase()})}
                         className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand outline-none"
                         required
                       />
@@ -590,7 +652,7 @@ export default function SettingsPage() {
                         id="isActive"
                         checked={editingUser.isActive || false}
                         onChange={(e) => setEditingUser({...editingUser, isActive: e.target.checked})}
-                        disabled={(session?.user as any)?.role !== 'SUPER_ADMIN'}
+                        disabled={!canToggleActive(editingUser)}
                         className="w-4 h-4 text-brand rounded focus:ring-brand"
                       />
                       <label htmlFor="isActive" className="text-sm font-medium text-slate-700">{t('settings', 'activeStatus')}</label>
@@ -664,6 +726,7 @@ export default function SettingsPage() {
                         type="email"
                         value={newUser.email}
                         onChange={(e) => setNewUser({...newUser, email: e.target.value})}
+                        onBlur={(e) => setNewUser({...newUser, email: e.target.value.trim().toLowerCase()})}
                         className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand outline-none"
                         required
                       />
@@ -676,7 +739,7 @@ export default function SettingsPage() {
                         onChange={(e) => setNewUser({...newUser, password: e.target.value})}
                         className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand outline-none"
                         required
-                        minLength={6}
+                        minLength={8}
                       />
                     </div>
                     <div>
@@ -747,7 +810,7 @@ export default function SettingsPage() {
         )}
 
         {/* Audit Logs Tab */}
-        {activeTab === 'audit-logs' && (
+        {activeTab === 'audit-logs' && isTabVisible('audit-logs') && (
           <div className="p-8">
             <h2 className="text-xl font-bold text-slate-900 mb-6">{t('settings', 'auditLogsTitle')}</h2>
 
@@ -755,6 +818,11 @@ export default function SettingsPage() {
               <div className="text-center py-8">
                 <div className="inline-block w-8 h-8 border-4 border-slate-200 border-t-brand rounded-full animate-spin"></div>
                 <p className="text-slate-600 mt-3">{t('settings', 'loadingAudit')}</p>
+              </div>
+            ) : auditError ? (
+              <div role="alert" className="p-4 rounded-lg flex items-center gap-3 bg-red-50 text-red-800 border border-red-200">
+                <AlertCircle size={20} />
+                <span className="text-sm font-medium">{auditError}</span>
               </div>
             ) : auditLogs.length === 0 ? (
               <div className="text-center py-8 text-slate-500">
@@ -818,7 +886,7 @@ export default function SettingsPage() {
         )}
 
         {/* Tenant Settings Tab */}
-        {activeTab === 'tenant' && (
+        {activeTab === 'tenant' && isTabVisible('tenant') && (
           <div className="p-8">
             <h2 className="text-xl font-bold text-slate-900 mb-6">{t('settings', 'tabTenant')}</h2>
 
@@ -1337,7 +1405,7 @@ export default function SettingsPage() {
         )}
 
         {/* Email & SMTP Settings Tab */}
-        {activeTab === 'email-smtp' && (
+        {activeTab === 'email-smtp' && isTabVisible('email-smtp') && (
           <div className="p-8">
             <h2 className="text-xl font-bold text-slate-900 mb-6">{t('settings', 'emailSmtpTabTitle', 'Email & SMTP Settings')}</h2>
 
@@ -1374,7 +1442,7 @@ export default function SettingsPage() {
         )}
 
         {/* Visitors Config Tab */}
-        {activeTab === 'visitors-config' && (
+        {activeTab === 'visitors-config' && isTabVisible('visitors-config') && (
           <div className="p-8">
             <h2 className="text-xl font-bold text-slate-900 mb-6">Visitor Collection Settings</h2>
             

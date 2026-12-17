@@ -7,7 +7,8 @@
     "home": "Home",
     "back": "Back",
     "send": "Send",
-    "close": "Close"
+    "close": "Close",
+    "loading": "Loading..."
   },
   "sidebar": {
     "overview": "Overview",
@@ -23,6 +24,9 @@
     "language": "Language"
   },
   "dashboard": {
+    "noLeaderboard": "No resolved chats yet. The leaderboard fills up as agents and the AI bot resolve chats.",
+    "aiCostLive": "Live Connected",
+    "aiCostOffline": "Not connected",
     "title": "Dashboard",
     "subtitle": "Monitor your agent performance and client satisfaction.",
     "tabOverview": "Overview",
@@ -149,6 +153,9 @@
     "noDocsInLibrary": "No documents in Library."
   },
   "inbox": {
+    "formSubmitted": "Form submitted",
+    "formFilledByVisitor": "✓ Submitted by the visitor",
+    "formNotSubmitted": "Not submitted yet",
     "noMessages": "No messages yet.",
     "typeMessage": "Type a message or / for templates...",
     "selectConversation": "Select a conversation to start messaging",
@@ -165,7 +172,25 @@
     "active": "Active",
     "handledBy": "Handled by:",
     "waitingForAgent": "Waiting for Agent",
-    "omniInbox": "Omni-Inbox"
+    "omniInbox": "Omni-Inbox",
+    "newMessages": "New messages",
+    "sendFailed": "Message not sent. Check your connection and try again.",
+    "dismiss": "Dismiss",
+    "savedReplies": "Saved replies",
+    "showLeadInfo": "Show lead info",
+    "hideLeadInfo": "Hide lead info",
+    "catAll": "All",
+    "catTechnical": "Technical",
+    "catSupport": "Support",
+    "catSales": "Sales",
+    "catNone": "Uncategorized",
+    "category": "Team",
+    "categoryNone": "No team",
+    "categorySuggested": "Suggested",
+    "categoryApply": "Apply",
+    "categoryBy": "by",
+    "categoryFailed": "Couldn't change the team.",
+    "categoryFilter": "Filter by team"
   },
   "settings": {
     "selectFlow": "Select which AI Agent (Flow) will reply to incoming messages.",
@@ -217,6 +242,10 @@
     "auditLogsTitle": "Audit Logs",
     "loadingAudit": "Loading audit logs...",
     "noAudit": "No audit logs found",
+    "deleteUser": "Delete user",
+    "confirmDeleteUser": "Delete user {name}? This cannot be undone.",
+    "deleteUserFailed": "Failed to delete user",
+    "auditLoadError": "Could not load the audit logs. Please try again.",
     "tenantLanguage": "Tenant Primary Language",
     "tenantLanguageDesc": "Select tenant primary language. Bot auto-replies, issue report forms, and mobile SDK will automatically use this language.",
     "brandLogo": "Brand Logo",
@@ -338,6 +367,10 @@
     "openChat": "Open chat"
   },
   "visitors": {
+    "prevPage": "Previous",
+    "nextPage": "Next",
+    "pageInfo": "Showing {from}–{to} of {total}",
+    "pagination": "Visitor pages",
     "title": "Visitors & Leads",
     "subtitle": "Track visitor intelligence, AI classification, and lead scores.",
     "searchPlaceholder": "Search by name, email, or phone...",
@@ -473,6 +506,26 @@
     "roleSuperAdmin": "Super Admin",
     "roleBusinessPartner": "Business Partner",
     "roleAgent": "Agent",
-    "httpErrorSuffix": "(HTTP {status})"
+    "httpErrorSuffix": "(HTTP {status})",
+    "addTenant": "Add tenant",
+    "addTenantTitle": "Add tenant",
+    "tenantSection": "Tenant",
+    "tenantNameLabel": "Tenant name",
+    "planLabel": "Plan",
+    "planFree": "Free",
+    "planPro": "Pro",
+    "aiEnabledLabel": "AI enabled",
+    "ownerSection": "Owner (Business Partner)",
+    "ownerNameLabel": "Name",
+    "ownerEmailLabel": "Email",
+    "ownerPasswordLabel": "Initial password",
+    "ownerPasswordHint": "At least 8 characters.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "tenantCreated": "Tenant {name} created. The owner signs in with {email}.",
+    "errEmailTaken": "This email is already registered.",
+    "errInvalidInput": "Please check the highlighted field.",
+    "errCreateTenant": "Couldn't create the tenant. Please try again."
   }
 }

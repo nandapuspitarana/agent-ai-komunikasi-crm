@@ -10,6 +10,9 @@ import {
 import { canAccessAdminPanel } from '@/lib/auth-utils';
 
 import { prisma } from '@/lib/prisma';
+import { isEmailTaken, normalizeEmail } from '@/lib/login-email';
+
+const MIN_PASSWORD_LENGTH = 8;
 
 // GET /api/users - Get all users
 export async function GET(request: NextRequest) {
@@ -113,7 +116,8 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { email, password, name, role, tenantId, isActive, newTenantName } = body;
+    const { password, name, role, tenantId, isActive, newTenantName } = body;
+    const email = normalizeEmail(body.email);
 
     // Validation
     if (!email || !password || !name || !role) {
@@ -123,16 +127,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Same rule as /api/users/[id]/change-password
+    if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
+      return NextResponse.json(
+        { error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters` },
+        { status: 400 }
+      );
+    }
+
     if (session.user.role === 'BUSINESS_PARTNER' && role !== 'AGENT') {
       return NextResponse.json({ error: 'Business Partners can only create Agents' }, { status: 403 });
     }
 
     // Check if user already exists
-    const existingUser = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (existingUser) {
+    if (await isEmailTaken(email)) {
       return NextResponse.json(
         { error: 'User with this email already exists' },
         { status: 400 }

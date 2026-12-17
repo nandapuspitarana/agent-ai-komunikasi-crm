@@ -5,6 +5,7 @@ import { logAIAgentCreated, logAIAgentUpdated, logAIAgentDeleted } from '@/lib/a
 
 import { prisma } from '@/lib/prisma';
 import { canAccessTenant, ROLES_MANAGE, type AppRole } from '@/lib/api-guard';
+import { canvasFromBody, mergeFlowMetadata, intentMetadataForSave } from '@/lib/flow-save';
 
 // GET /api/flows - Get all flows for tenant
 export async function GET(request: NextRequest) {
@@ -69,7 +70,9 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { id, name, description, config, intents, nodes, edges } = body;
+    const { id, name, description, config, intents } = body;
+    // The builder sends the canvas inside `metadata`; only nodes/edges are taken from the client.
+    const canvas = canvasFromBody(body);
 
     // Validate required fields
     if (!name) {
@@ -107,10 +110,18 @@ export async function POST(request: NextRequest) {
 
     if (id) {
       // Only the owning tenant (or SUPER_ADMIN) may overwrite a flow.
-      const existing = await prisma.flow.findUnique({ where: { id }, select: { tenantId: true } });
+      const existing = await prisma.flow.findUnique({
+        where: { id },
+        select: { tenantId: true, metadata: true, intents: { select: { id: true, name: true, metadata: true } } },
+      });
       if (!existing || !canAccessTenant(session.user, existing.tenantId)) {
         return NextResponse.json({ error: 'Flow not found' }, { status: 404 });
       }
+
+      // Intents are re-created, so carry over the metadata the builder does not edit (fixedReply, centre,
+      // category, ...) and keep the flow metadata keys other than the canvas (sourceHash, source, focus).
+      const intentList: any[] = Array.isArray(intents) ? intents : [];
+      const intentMetadata = intentMetadataForSave(existing.intents, intentList);
 
       // Update existing flow and its intents in a transaction
       const [updatedFlow] = await prisma.$transaction([
@@ -120,13 +131,13 @@ export async function POST(request: NextRequest) {
             name,
             description,
             config: config || {},
-            metadata: { nodes, edges } as any
+            metadata: mergeFlowMetadata(existing.metadata, canvas) as any
           }
         }),
         prisma.intent.deleteMany({
           where: { flowId: id }
         }),
-        ...(intents && intents.length > 0 ? intents.map((intent: any) => 
+        ...intentList.map((intent: any, i: number) =>
           prisma.intent.create({
             data: {
               flowId: id,
@@ -135,10 +146,10 @@ export async function POST(request: NextRequest) {
               responseType: intent.answerType || 'text',
               response: intent.answer || '',
               options: intent.options,
-              metadata: { customPayload: intent.customPayload } as any
+              metadata: intentMetadata[i] as any
             }
           })
-        ) : [])
+        )
       ]);
 
       const flow = await prisma.flow.findUnique({
@@ -165,14 +176,15 @@ export async function POST(request: NextRequest) {
             connect: { id: tenantId }
           },
           config: config || {},
-          metadata: { nodes, edges } as any
+          metadata: mergeFlowMetadata({}, canvas) as any
         },
         include: { intents: true }
       });
 
       // Create intents separately if provided
-      if (intents && intents.length > 0) {
-        await Promise.all(intents.map((intent: any) =>
+      if (Array.isArray(intents) && intents.length > 0) {
+        const intentMetadata = intentMetadataForSave([], intents);
+        await Promise.all(intents.map((intent: any, i: number) =>
           prisma.intent.create({
             data: {
               flowId: newFlow.id,
@@ -181,7 +193,7 @@ export async function POST(request: NextRequest) {
               responseType: intent.answerType || 'text',
               response: intent.answer || '',
               options: intent.options,
-              metadata: { customPayload: intent.customPayload } as any
+              metadata: intentMetadata[i] as any
             }
           })
         ));

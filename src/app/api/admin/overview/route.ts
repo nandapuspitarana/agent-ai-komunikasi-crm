@@ -3,6 +3,7 @@ import { requireUser } from '@/lib/api-guard';
 import { agentProxyFetch } from '@/lib/agent-proxy-client';
 import {
   BillingPeriodError,
+  billingNow,
   billingTimezone,
   mergeTenantUsage,
   resolvePeriod,
@@ -58,7 +59,7 @@ export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams;
   let period;
   try {
-    period = resolvePeriod(sp.get('from'), sp.get('to'), billingTimezone());
+    period = resolvePeriod(sp.get('from'), sp.get('to'), billingTimezone(), billingNow());
   } catch (err) {
     if (err instanceof BillingPeriodError) {
       // A bad BILLING_TIMEZONE is the operator's misconfiguration, not the caller's mistake.

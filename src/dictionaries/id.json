@@ -7,7 +7,8 @@
     "home": "Beranda",
     "back": "Kembali",
     "send": "Kirim",
-    "close": "Tutup"
+    "close": "Tutup",
+    "loading": "Memuat..."
   },
   "sidebar": {
     "overview": "Ikhtisar",
@@ -23,6 +24,9 @@
     "language": "Bahasa"
   },
   "dashboard": {
+    "noLeaderboard": "Belum ada chat yang diselesaikan. Papan peringkat terisi saat agen dan bot AI menyelesaikan chat.",
+    "aiCostLive": "Terhubung Langsung",
+    "aiCostOffline": "Tidak terhubung",
     "title": "Dasbor",
     "subtitle": "Pantau kinerja agen dan kepuasan klien Anda.",
     "tabOverview": "Ikhtisar",
@@ -149,6 +153,9 @@
     "noDocsInLibrary": "Tidak ada dokumen di Pustaka."
   },
   "inbox": {
+    "formSubmitted": "Form dikirim",
+    "formFilledByVisitor": "✓ Sudah diisi pengunjung",
+    "formNotSubmitted": "Belum diisi pengunjung",
     "noMessages": "Belum ada pesan.",
     "typeMessage": "Ketik pesan atau / untuk template...",
     "selectConversation": "Pilih percakapan untuk mulai mengirim pesan",
@@ -165,7 +172,25 @@
     "active": "Aktif",
     "handledBy": "Ditangani oleh:",
     "waitingForAgent": "Menunggu Agen",
-    "omniInbox": "Omni-Kotak Masuk"
+    "omniInbox": "Omni-Kotak Masuk",
+    "newMessages": "Pesan baru",
+    "sendFailed": "Pesan belum terkirim. Periksa koneksi lalu coba lagi.",
+    "dismiss": "Tutup",
+    "savedReplies": "Balasan tersimpan",
+    "showLeadInfo": "Tampilkan info prospek",
+    "hideLeadInfo": "Sembunyikan info prospek",
+    "catAll": "Semua",
+    "catTechnical": "Technical",
+    "catSupport": "Support",
+    "catSales": "Sales",
+    "catNone": "Belum",
+    "category": "Tim",
+    "categoryNone": "Tanpa tim",
+    "categorySuggested": "Saran",
+    "categoryApply": "Terapkan",
+    "categoryBy": "oleh",
+    "categoryFailed": "Gagal mengubah tim.",
+    "categoryFilter": "Filter tim"
   },
   "settings": {
     "selectFlow": "Pilih Agen AI (Alur) mana yang akan membalas pesan masuk.",
@@ -217,6 +242,10 @@
     "auditLogsTitle": "Log Audit",
     "loadingAudit": "Memuat log audit...",
     "noAudit": "Tidak ada log audit yang ditemukan",
+    "deleteUser": "Hapus pengguna",
+    "confirmDeleteUser": "Hapus pengguna {name}? Tindakan ini tidak dapat dibatalkan.",
+    "deleteUserFailed": "Gagal menghapus pengguna",
+    "auditLoadError": "Log audit tidak dapat dimuat. Silakan coba lagi.",
     "tenantLanguage": "Bahasa Utama Tenant",
     "tenantLanguageDesc": "Pilih bahasa utama tenant. Pesan balasan bot, form laporan, dan SDK mobile akan otomatis menggunakan bahasa ini.",
     "brandLogo": "Logo Merek",
@@ -338,6 +367,10 @@
     "openChat": "Buka chat"
   },
   "visitors": {
+    "prevPage": "Sebelumnya",
+    "nextPage": "Berikutnya",
+    "pageInfo": "Menampilkan {from}–{to} dari {total}",
+    "pagination": "Halaman pengunjung",
     "title": "Daftar Prospek",
     "subtitle": "Lacak intelijen, klasifikasi AI, dan skor prospek.",
     "searchPlaceholder": "Cari berdasarkan nama, email, atau telepon...",
@@ -473,6 +506,26 @@
     "roleSuperAdmin": "Super Admin",
     "roleBusinessPartner": "Mitra Bisnis",
     "roleAgent": "Agen",
-    "httpErrorSuffix": "(HTTP {status})"
+    "httpErrorSuffix": "(HTTP {status})",
+    "addTenant": "Tambah tenant",
+    "addTenantTitle": "Tambah tenant",
+    "tenantSection": "Data tenant",
+    "tenantNameLabel": "Nama tenant",
+    "planLabel": "Paket",
+    "planFree": "Gratis",
+    "planPro": "Pro",
+    "aiEnabledLabel": "AI aktif",
+    "ownerSection": "Pemilik (Mitra Bisnis)",
+    "ownerNameLabel": "Nama",
+    "ownerEmailLabel": "Alamat email",
+    "ownerPasswordLabel": "Kata sandi awal",
+    "ownerPasswordHint": "Minimal 8 karakter.",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "tenantCreated": "Tenant {name} berhasil dibuat. Pemilik masuk dengan {email}.",
+    "errEmailTaken": "Email ini sudah terdaftar.",
+    "errInvalidInput": "Periksa kolom yang ditandai.",
+    "errCreateTenant": "Tenant tidak dapat dibuat. Silakan coba lagi."
   }
 }

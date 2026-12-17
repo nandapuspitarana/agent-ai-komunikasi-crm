@@ -6,7 +6,9 @@ import {
   X, FileSpreadsheet, File, Tag, AlertTriangle,
   Wifi, WifiOff, Plus, Clock, Search, Library, Globe
 } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import { useTranslation } from '@/lib/i18n/I18nContext';
+import { canManageFlows } from '@/lib/auth-utils';
 
 type DocType = 'pdf' | 'docs' | 'excel' | 'csv' | 'txt' | 'all';
 
@@ -38,6 +40,9 @@ function getFileIcon(filename: string) {
 
 export default function AgentKnowledgeTab({ flowId }: { flowId: string | null }) {
   const { t } = useTranslation();
+  const { data: session } = useSession();
+  // Linking a library document to an agent is manager-only (ROLES_MANAGE on /api/agent/documents/link).
+  const canManage = canManageFlows(session?.user?.role);
   const [documents, setDocuments] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -249,18 +254,22 @@ export default function AgentKnowledgeTab({ flowId }: { flowId: string | null })
             <button onClick={fetchDocuments} className="p-2 text-slate-500 hover:bg-slate-100 rounded-lg">
               <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
             </button>
-            <button
-              onClick={() => { fetchTenantDocs(); setShowLibrary(true); }}
-              className="flex items-center gap-2 px-4 py-2 bg-white text-slate-700 border border-slate-300 rounded-lg text-sm font-medium hover:bg-slate-50 shadow-sm"
-            >
-              <Library size={16} /> {t('agentBuilder', 'chooseFromLibrary')}
-            </button>
-            <button
-              onClick={() => setShowModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-brand text-white rounded-lg text-sm font-medium hover:bg-brand-hover shadow-sm"
-            >
-              <Upload size={16} /> {t('agentBuilder', 'uploadDocument')}
-            </button>
+            {canManage && (
+              <button
+                onClick={() => { fetchTenantDocs(); setShowLibrary(true); }}
+                className="flex items-center gap-2 px-4 py-2 bg-white text-slate-700 border border-slate-300 rounded-lg text-sm font-medium hover:bg-slate-50 shadow-sm"
+              >
+                <Library size={16} /> {t('agentBuilder', 'chooseFromLibrary')}
+              </button>
+            )}
+            {canManage && (
+              <button
+                onClick={() => setShowModal(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-brand text-white rounded-lg text-sm font-medium hover:bg-brand-hover shadow-sm"
+              >
+                <Upload size={16} /> {t('agentBuilder', 'uploadDocument')}
+              </button>
+            )}
           </div>
         </div>
 
@@ -319,9 +328,11 @@ export default function AgentKnowledgeTab({ flowId }: { flowId: string | null })
                       </td>
                       <td className="px-4 py-3 text-center text-slate-600 font-medium">{doc.chunkCount}</td>
                       <td className="px-4 py-3 text-right">
-                        <button onClick={() => handleDelete(doc.id, doc.metaName)} className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded">
-                          <Trash2 size={16} />
-                        </button>
+                        {canManage && (
+                          <button onClick={() => handleDelete(doc.id, doc.metaName)} aria-label={`Delete ${doc.metaName}`} className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded">
+                            <Trash2 size={16} />
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -463,7 +474,7 @@ export default function AgentKnowledgeTab({ flowId }: { flowId: string | null })
       )}
 
       {/* Library Modal */}
-      {showLibrary && (
+      {showLibrary && canManage && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[80vh]">
             <div className="flex justify-between items-center px-5 py-4 border-b border-slate-100">

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { randomBytes } from 'crypto';
 import { logPasswordResetRequested } from '@/lib/audit-logger';
 
 import { prisma } from '@/lib/prisma';
+import { findUserByLoginEmail } from '@/lib/login-email';
+import { generateResetToken } from '@/lib/reset-token';
 
 // POST /api/auth/forgot-password - Request password reset
 export async function POST(request: NextRequest) {
@@ -18,9 +19,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Find user
-    const user = await prisma.user.findUnique({
-      where: { email },
-    });
+    const user = await findUserByLoginEmail(email);
 
     // Always return success to prevent email enumeration
     if (!user) {
@@ -38,15 +37,15 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Generate reset token
-    const token = randomBytes(32).toString('hex');
+    // Generate reset token: the raw value goes into the link, only its SHA-256 hash is stored
+    const { token, tokenHash } = generateResetToken();
     const expiresAt = new Date(Date.now() + 3600000); // 1 hour
 
     // Create password reset token
     await prisma.passwordResetToken.create({
       data: {
         userId: user.id,
-        token,
+        token: tokenHash,
         expiresAt,
       },
     });
@@ -60,9 +59,11 @@ export async function POST(request: NextRequest) {
 
     // TODO: Send email with reset link
     // For now, return the token (in production, this should be sent via email)
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXTAUTH_URL || 'http://localhost:8201';
-    console.log('Password reset token:', token);
-    console.log(`Reset link: ${baseUrl}/reset-password?token=${token}`);
+    // The raw token is a credential: log it only for local development, never in production logs.
+    if (process.env.NODE_ENV === 'development') {
+      const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXTAUTH_URL || 'http://localhost:8201';
+      console.log(`Reset link (development only): ${baseUrl}/reset-password?token=${token}`);
+    }
 
     return NextResponse.json({
       success: true,

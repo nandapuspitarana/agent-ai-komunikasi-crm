@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 
 import { prisma } from '@/lib/prisma';
+import { canTakeOverChats } from '@/lib/inbox-permissions';
 
 export async function POST(
   req: NextRequest,
@@ -15,6 +16,7 @@ export async function POST(
 
     const sessionId = (await params).sessionId;
     const tenantId = session.user.tenantId;
+    const userId = session.user.id;
 
     // Check if session exists and belongs to the agent's tenant
     const chatSession = await prisma.chatSession.findUnique({
@@ -25,18 +27,32 @@ export async function POST(
       return NextResponse.json({ error: 'Session not found' }, { status: 404 });
     }
 
-    // Update session status to 'agent' and assign agent id
-    const updatedSession = await prisma.chatSession.update({
-      where: { id: sessionId },
-      data: {
-        status: 'agent',
-        assignedAgentId: session.user.id,
-      },
+    // Already handled by the caller: nothing to change, no second "joined" notice.
+    if (chatSession.status === 'agent' && chatSession.assignedAgentId === userId) {
+      return NextResponse.json({ success: true, status: 'agent', assignedAgentId: userId });
+    }
+
+    // An agent may only take a session nobody handles yet; taking one over from another agent is a
+    // transfer, which is for partners and admins. The condition is part of the update, so two agents
+    // claiming the same waiting session at once cannot both win.
+    const where = canTakeOverChats(session.user.role)
+      ? { id: sessionId, tenantId }
+      : {
+          id: sessionId,
+          tenantId,
+          OR: [{ status: { not: 'agent' } }, { assignedAgentId: null }, { assignedAgentId: userId }],
+        };
+    const { count } = await prisma.chatSession.updateMany({
+      where,
+      data: { status: 'agent', assignedAgentId: userId },
     });
+    if (count === 0) {
+      return NextResponse.json({ error: 'This chat is handled by another agent.' }, { status: 409 });
+    }
 
     // Fetch agent's real name from the database
     const agentUser = await prisma.user.findUnique({
-      where: { id: session.user.id },
+      where: { id: userId },
       select: { name: true }
     });
     const agentName = agentUser?.name || session.user.name || 'Agent';
@@ -50,13 +66,12 @@ export async function POST(
       },
     });
 
-    // Emit Socket.io event to notify widget
-    // Supabase Realtime handles this automatically.
+    // Supabase Realtime notifies the widget and the inbox.
 
     return NextResponse.json({
       success: true,
       status: 'agent',
-      assignedAgentId: session.user.id,
+      assignedAgentId: userId,
     });
   } catch (error) {
     console.error('Error claiming chat session:', error);

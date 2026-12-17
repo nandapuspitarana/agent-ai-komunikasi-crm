@@ -21,6 +21,8 @@ import {
 import { buildVisitorContext, findMemberCentre } from '@/lib/visitor-centre-context';
 
 import { prisma } from '@/lib/prisma';
+import { suggestCategory } from '@/lib/conversation-category';
+import { recordSuggestedCategory } from '@/lib/conversation-category-server';
 import {
   signVisitorToken,
   verifyVisitorToken,
@@ -580,6 +582,9 @@ export async function POST(req: NextRequest) {
       const ruleCheck = checkHandoffIntent(message);
 
       if (ruleCheck.intent === 'handoff_requested') {
+        // These branches return early, so the normal-path suggestion below never runs for them.
+        await recordSuggestedCategory(currentSessionId, suggestCategory({ text: message }));
+
         const isHandoffEnabled = tenant.humanHandoffEnabled ?? true;
         const resolvedCentre = findCentre(effectiveCentre);
         const effectiveHandoffEmail = emailCenter || resolvedCentre?.email || tenant.fallbackEmail;
@@ -630,7 +635,7 @@ export async function POST(req: NextRequest) {
         // Update session status ke 'queue' untuk diambil agent
         await prisma.chatSession.update({
           where: { id: currentSessionId },
-          data: { status: 'queue' },
+          data: { status: 'queue', handoffRequested: true },
         });
 
         const agentName = tenant.handoffAgent?.name
@@ -918,6 +923,9 @@ export async function POST(req: NextRequest) {
     const { cleanReply: parsedClassification, classification } = parseClassificationTag(parsedExtraction);
     const { cleanReply: textReply, handoffRequested } = parseAIResponseForHandoff(parsedClassification);
 
+    // Suggest a team category for the inbox (only fills sessions an agent has not categorised; never throws)
+    await recordSuggestedCategory(currentSessionId, suggestCategory({ text: message, classification }));
+
     // Quick-reply buttons from the matched intent ("Label|Value" supported: the
     // button shows Label but sends Value back as the user's message).
     //  - web widget (channel 'widget') renders HTML, so buttons are appended to the reply as before
@@ -980,7 +988,7 @@ export async function POST(req: NextRequest) {
         // Update session status
         await prisma.chatSession.update({
           where: { id: currentSessionId },
-          data: { status: 'queue' },
+          data: { status: 'queue', handoffRequested: true },
         });
         handoffOccurred = true;
 

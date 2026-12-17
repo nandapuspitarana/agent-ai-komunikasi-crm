@@ -3,6 +3,7 @@ import { auth } from '@/auth';
 
 import { prisma } from '@/lib/prisma';
 import { messagePreview } from '@/lib/message-preview';
+import { toInboxSender } from '@/lib/inbox-sender';
 
 export async function GET(req: NextRequest) {
   try {
@@ -38,9 +39,12 @@ export async function GET(req: NextRequest) {
     });
 
     // Fetch user names for assigned agents
-    const assignedAgentIds = chatSessions.map(s => s.assignedAgentId).filter(Boolean) as string[];
+    // (also the agents who set a conversation category, in the same query)
+    const userIds = Array.from(new Set(
+      chatSessions.flatMap(s => [s.assignedAgentId, s.categorySetById]).filter(Boolean) as string[]
+    ));
     const agents = await prisma.user.findMany({
-      where: { id: { in: assignedAgentIds } },
+      where: { id: { in: userIds } },
       select: { id: true, name: true }
     });
     const agentMap = new Map(agents.map(a => [a.id, a.name]));
@@ -55,11 +59,14 @@ export async function GET(req: NextRequest) {
         status: session.status,
         assignedAgentId: session.assignedAgentId,
         assignedAgentName: session.assignedAgentId ? agentMap.get(session.assignedAgentId) || 'Unknown Agent' : null,
+        category: session.category ?? null,
+        suggestedCategory: session.suggestedCategory ?? null,
+        categorySetByName: session.categorySetById ? agentMap.get(session.categorySetById) ?? null : null,
         createdAt: session.createdAt,
         messages: session.messages.map(msg => ({
           id: msg.id,
           text: msg.content,
-          sender: msg.senderType === 'user' ? 'user' : 'agent',
+          sender: toInboxSender(msg.senderType),
           timestamp: msg.createdAt
         })),
         preview: lastMessage ? messagePreview(lastMessage.content) : 'No messages yet',

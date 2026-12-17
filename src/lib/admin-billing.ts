@@ -5,6 +5,18 @@ export const MAX_BILLING_DAYS = 400;
 
 export const billingTimezone = (): string => process.env.BILLING_TIMEZONE || 'Asia/Jakarta';
 
+/**
+ * "Now" for the API's default period. The billing E2E seeds a fixed month, so its dev server sets
+ * BILLING_E2E_NOW to an instant inside that month (tests/e2e/admin-billing/env.sh). Ignored in
+ * production builds; undefined means "use the real clock".
+ */
+export function billingNow(): Date | undefined {
+  const pinned = process.env.BILLING_E2E_NOW;
+  if (!pinned || process.env.NODE_ENV === 'production') return undefined;
+  const d = new Date(pinned);
+  return Number.isNaN(d.getTime()) ? undefined : d;
+}
+
 /** Inclusive calendar dates `from..to` in `tz`, as the UTC instants [start, end). */
 export type BillingPeriod = { from: string; to: string; tz: string; start: Date; end: Date };
 

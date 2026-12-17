@@ -94,7 +94,8 @@ export async function logUserDeleted(
 ) {
   return createAuditLog({
     action: 'USER_DELETED',
-    userId,
+    // Logged after the delete: AuditLog.userId is a foreign key to User, so the removed account is
+    // identified by entityId (and the old values) only; pointing userId at it fails and the row is lost.
     performedById,
     entityType: 'User',
     entityId: userId,

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './test-base';
 import { USERS, apiLogin, dictionary, stub, shot } from './helpers';
 
 // Only meaningful when the dev server runs with an INVALID BILLING_TIMEZONE (set BAD_BILLING_TZ=1 for that run).

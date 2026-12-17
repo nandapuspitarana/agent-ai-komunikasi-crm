@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSession } from 'next-auth/react';
-import { AlertCircle, AlertTriangle, Download, ShieldAlert } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, Download, Plus, ShieldAlert, X } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/I18nContext';
 import {
   MAX_BILLING_DAYS,
@@ -16,6 +16,7 @@ import AdminSummaryCards from '@/components/admin/AdminSummaryCards';
 import UsageTrendChart from '@/components/admin/UsageTrendChart';
 import TenantBillingTable from '@/components/admin/TenantBillingTable';
 import PeriodPicker from '@/components/admin/PeriodPicker';
+import AddTenantDialog from '@/components/admin/AddTenantDialog';
 import { errorCodeOf, errorMessageFor, formatInt, modelLabel, tenantLabelsFrom, type AdminOverview } from '@/components/admin/shared';
 
 type Period = { from: string; to: string };
@@ -58,6 +59,15 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<LoadError | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [addOpen, setAddOpen] = useState(false);
+  // `seq` restarts the auto-hide timer when a second tenant is created while the first notice is still showing.
+  const [created, setCreated] = useState<{ name: string; ownerEmail: string; seq: number } | null>(null);
+
+  useEffect(() => {
+    if (!created) return;
+    const timer = setTimeout(() => setCreated(null), 5000);
+    return () => clearTimeout(timer);
+  }, [created]);
 
   useEffect(() => {
     if (!isSuperAdmin) return;
@@ -104,6 +114,13 @@ export default function AdminPage() {
       return null;
     }
   }, [period, ai, locale]);
+
+  const closeAdd = useCallback(() => setAddOpen(false), []);
+  const onTenantCreated = useCallback((tenant: { id: string; name: string; ownerEmail: string }) => {
+    setAddOpen(false);
+    setReloadKey((k) => k + 1);
+    setCreated((prev) => ({ name: tenant.name, ownerEmail: tenant.ownerEmail, seq: (prev?.seq ?? 0) + 1 }));
+  }, []);
 
   const exportCsv = () => {
     if (!data || data.ai.status !== 'ok') return;
@@ -163,6 +180,14 @@ export default function AdminPage() {
           {tz && pickerValue && <PeriodPicker value={pickerValue} tz={tz} onChange={setQuery} />}
           <button
             type="button"
+            onClick={() => setAddOpen(true)}
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-brand text-white"
+          >
+            <Plus size={16} />
+            {ta('addTenant', 'Add tenant')}
+          </button>
+          <button
+            type="button"
             onClick={exportCsv}
             // A failed refetch leaves the previous period's data on screen: exporting it would not match the picker.
             disabled={loading || !data || aiUnavailable || !!error}
@@ -172,6 +197,28 @@ export default function AdminPage() {
             {ta('exportCsv', 'Export CSV')}
           </button>
         </div>
+      </div>
+
+      {/* Always mounted so screen readers announce the notice when its content appears. */}
+      <div role="status" className="empty:mb-0">
+        {created && (
+          <div className="flex items-center gap-3 px-4 py-3 rounded-lg border border-green-200 bg-green-50 text-green-800 text-sm">
+            <CheckCircle2 size={16} className="shrink-0" />
+            <span className="flex-1 min-w-0 break-words">
+              {ta('tenantCreated', 'Tenant {name} created. The owner signs in with {email}.')
+                .replace('{name}', () => created.name)
+                .replace('{email}', () => created.ownerEmail)}
+            </span>
+            <button
+              type="button"
+              onClick={() => setCreated(null)}
+              aria-label={t('common', 'close')}
+              className="p-1 rounded-lg hover:bg-green-100"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
       </div>
 
       {error && (
@@ -215,6 +262,8 @@ export default function AdminPage() {
           <TenantBillingTable tenants={data.tenants} />
         </div>
       )}
+
+      <AddTenantDialog open={addOpen} onClose={closeAdd} onCreated={onTenantCreated} />
     </div>
   );
 }

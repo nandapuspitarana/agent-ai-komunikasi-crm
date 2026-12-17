@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Save, FileText, Link as LinkIcon, Settings, Globe, HelpCircle, Plus, Trash2, ArrowLeft, Send, Bot, User, RotateCcw, GitMerge, List, MessageSquare, LayoutList, FormInput, ExternalLink, Cpu, ChevronRight, ChevronLeft, Code, Download, Upload } from 'lucide-react';
 import Link from 'next/link';
+import { localizedHref } from '@/lib/dashboard-nav';
 import { ReactFlow, Background, Controls, MiniMap, useNodesState, useEdgesState, BackgroundVariant, addEdge, Handle, Position, applyNodeChanges, NodeChange } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { MessageNode } from '@/components/flow-nodes/MessageNode';
@@ -14,9 +15,12 @@ import AgentKnowledgeTab from '@/components/AgentKnowledgeTab';
 import ImageUpload from '@/components/ImageUpload';
 import SplitPaneFaq from '@/components/agent/SplitPaneFaq';
 import { useTranslation } from '@/lib/i18n/I18nContext';
+import { useSession } from 'next-auth/react';
+import { canManageFlows } from '@/lib/auth-utils';
 import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ChatUI, ChatMessageData } from '@/components/chat/ChatUI';
+import { parseFormHtml } from '@/components/agent/response-builders/responseHtml';
 
 // --- Custom Nodes for React Flow ---
 const QuestionNode = ({ data }: { data: any }) => {
@@ -123,7 +127,7 @@ const generateUUID = () => {
 };
 
 function AgentBuilderContent() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const searchParams = useSearchParams();
   const flowIdParam = searchParams?.get('id') || null;
 
@@ -184,7 +188,13 @@ function AgentBuilderContent() {
     } else {
       setButtonRows([{label: '', value: ''}]);
     }
-    setFormFieldRows([{label: '', placeholder: '', type: 'text', required: false}]);
+    // Load the saved Lead Form back into the Form Builder rows.
+    const savedForm = intent.answerType === 'form' ? parseFormHtml(intent.answer ?? '') : null;
+    setFormFieldRows(
+      savedForm && savedForm.fields.length > 0
+        ? savedForm.fields
+        : [{label: '', placeholder: '', type: 'text', required: false}],
+    );
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeIntentId]);
 
@@ -472,6 +482,9 @@ function AgentBuilderContent() {
 
   const [isImporting, setIsImporting] = useState(false);
   const importFileInputRef = useRef<HTMLInputElement>(null);
+  // Importing a flow is manager-only (ROLES_MANAGE on /api/agent/flow/import): hide it from other roles.
+  const { data: session } = useSession();
+  const canManage = canManageFlows(session?.user?.role);
 
   const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -629,7 +642,7 @@ function AgentBuilderContent() {
       {/* Header Toolbar */}
       <div className="h-16 border-b border-slate-200 bg-white flex items-center justify-between px-6 shadow-sm flex-shrink-0 z-20">
         <div className="flex items-center gap-4">
-          <Link href="/agent" className="p-2 -ml-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors">
+          <Link href={localizedHref(locale, '/agent')} className="p-2 -ml-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors">
             <ArrowLeft size={20} />
           </Link>
           <div>
@@ -638,21 +651,25 @@ function AgentBuilderContent() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <input 
-            type="file" 
-            accept=".json" 
-            ref={importFileInputRef}
-            onChange={handleImport}
-            className="hidden" 
-          />
-          <button
-            onClick={() => importFileInputRef.current?.click()}
-            disabled={isImporting}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors border border-slate-200 ${isImporting ? 'bg-slate-100 text-slate-400' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
-            title="Import Agent Configuration"
-          >
-            <Upload size={16} className={isImporting ? 'animate-bounce' : ''} /> <span className="hidden sm:inline">{isImporting ? 'Importing...' : 'Import JSON'}</span>
-          </button>
+          {canManage && (
+            <>
+              <input 
+                type="file" 
+                accept=".json" 
+                ref={importFileInputRef}
+                onChange={handleImport}
+                className="hidden" 
+              />
+              <button
+                onClick={() => importFileInputRef.current?.click()}
+                disabled={isImporting}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors border border-slate-200 ${isImporting ? 'bg-slate-100 text-slate-400' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
+                title="Import Agent Configuration"
+              >
+                <Upload size={16} className={isImporting ? 'animate-bounce' : ''} /> <span className="hidden sm:inline">{isImporting ? 'Importing...' : 'Import JSON'}</span>
+              </button>
+            </>
+          )}
           <button
             onClick={handleExport}
             className="flex items-center gap-2 px-4 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg text-sm font-medium transition-colors border border-slate-200"

@@ -3,6 +3,7 @@ import ClassificationBadge from './ClassificationBadge';
 import LeadScoreBadge from './LeadScoreBadge';
 import { Eye, Smartphone, Monitor } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/I18nContext';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 interface VisitorTableProps {
   visitors: any[];
@@ -13,26 +14,31 @@ interface VisitorTableProps {
 export default function VisitorTable({ visitors, isLoading, onViewDetail }: VisitorTableProps) {
   const { t } = useTranslation();
 
-  if (isLoading) {
-    return (
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-8 text-center">
-        <div className="inline-block w-8 h-8 border-4 border-slate-200 border-t-brand rounded-full animate-spin"></div>
-        <p className="text-slate-600 mt-3">{t('visitors', 'loading')}</p>
-      </div>
-    );
-  }
+  // First load: skeleton rows in the real table frame. Later loads (filter/search changes)
+  // keep the current rows on screen, dimmed, so the table does not collapse and jump.
+  const initialLoading = isLoading && visitors.length === 0;
+  const refreshing = isLoading && visitors.length > 0;
 
-  if (visitors.length === 0) {
+  if (!isLoading && visitors.length === 0) {
     return (
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-8 text-center">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-8 text-center animate-in fade-in duration-200">
         <p className="text-slate-600">{t('visitors', 'noVisitors')}</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <div className="overflow-x-auto">
+    <div className="relative bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" aria-busy={isLoading}>
+      {isLoading && (
+        <>
+          <span className="sr-only" role="status">{t('visitors', 'loading')}</span>
+          {/* Thin indeterminate bar along the top edge while results refresh. */}
+          <div className="absolute inset-x-0 top-0 h-0.5 overflow-hidden z-10" aria-hidden="true">
+            <div className="h-full w-1/3 bg-brand/70 rounded-full animate-[table-progress_1.1s_ease-in-out_infinite]" />
+          </div>
+        </>
+      )}
+      <div className={`overflow-x-auto transition-opacity duration-200 ${refreshing ? 'opacity-50 pointer-events-none' : ''}`}>
         <table className="w-full text-sm">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
@@ -46,6 +52,17 @@ export default function VisitorTable({ visitors, isLoading, onViewDetail }: Visi
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
+            {initialLoading && Array.from({ length: 6 }).map((_, i) => (
+              <tr key={`skeleton-${i}`} aria-hidden="true">
+                <td className="px-4 py-3.5"><Skeleton className="h-6 w-20 rounded-full" /></td>
+                <td className="px-4 py-3.5 space-y-1.5"><Skeleton className="h-3.5 w-24" /><Skeleton className="h-3 w-16" /></td>
+                <td className="px-4 py-3.5"><Skeleton className="h-5 w-20 rounded-full" /></td>
+                <td className="px-4 py-3.5"><Skeleton className="h-3.5 w-32" /></td>
+                <td className="px-4 py-3.5"><Skeleton className="h-3.5 w-6" /></td>
+                <td className="px-4 py-3.5"><Skeleton className="h-3.5 w-28" /></td>
+                <td className="px-4 py-3.5"><Skeleton className="h-7 w-14 ml-auto rounded-lg" /></td>
+              </tr>
+            ))}
             {visitors.map((visitor) => (
               <tr key={visitor.id} className="hover:bg-slate-50 transition-colors">
                 <td className="px-4 py-3">

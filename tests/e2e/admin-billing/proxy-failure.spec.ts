@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { test, expect } from './test-base';
 import { USERS, apiLogin, cardValue, shot, stub, stubLog, tableRows, totalRow } from './helpers';
 
 const NA = '—';
