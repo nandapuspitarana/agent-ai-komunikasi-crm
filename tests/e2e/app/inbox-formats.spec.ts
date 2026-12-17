@@ -179,3 +179,10 @@ test('form-proxy refuses a missing payload and a non-http url', async ({ request
   expect((await request.post('/api/widget/form-proxy', { data: { url: '' } })).status()).toBe(400);
   expect((await request.post('/api/widget/form-proxy', { data: { url: 'file:///etc/passwd', payload: { a: '1' } } })).status()).toBe(400);
 });
+
+test('form-proxy only forwards to a webhook domain the tenant uses in its forms', async ({ request }) => {
+  const res = await request.post('/api/widget/form-proxy', {
+    data: { url: 'http://169.254.169.254/latest/meta-data', payload: { a: '1' }, tenantId: T },
+  });
+  expect(res.status()).toBe(403);
+});
