@@ -106,7 +106,8 @@ test.describe('settings: tenant & AI', () => {
     await openTab(page, st.tabTenant);
     const select = underLabel(page, st.defaultHandoffAgent, 'select');
     await expect(select).toHaveValue('');
-    // only this tenant's users are offered
+    // only this tenant's users are offered (the list arrives with GET /api/users, after the tab renders)
+    await expect(select.locator('option', { hasText: 'Ops Agent (AGENT)' })).toHaveCount(1);
     const options = await select.locator('option').allTextContents();
     expect(options).toContain('Ops Agent (AGENT)');
     expect(options.some((o) => o.startsWith('Inbox '))).toBe(false);

@@ -196,6 +196,27 @@ test('an AGENT can read agent documents but cannot upload or delete them', async
   expect(docCount(`"flowId"='${FLOW_KB}'`)).toBe(3);
 });
 
+test('an AGENT sees the documents but no upload, library or delete controls', async ({ page }) => {
+  // Regression guard (was a bug): the knowledge tab and the Base Knowledge page offered Upload / Delete / library
+  // to agents, while the APIs refuse them (403).
+  await openKnowledgeTab(page, FLOW_KB, 'Bot Pengetahuan Uji');
+  await expect(page.getByRole('button', { name: AB.uploadDocument })).toBeVisible();
+  await expect(docRow(page, 'Dokumen Siap Uji').getByRole('button')).toHaveCount(1);
+
+  await page.context().clearCookies();
+  await apiLogin(page, USERS.build.agent);
+  await openKnowledgeTab(page, FLOW_KB, 'Bot Pengetahuan Uji');
+  await expect(page.locator('tbody tr')).toHaveCount(3);
+  await expect(page.getByRole('button', { name: AB.uploadDocument })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: AB.chooseFromLibrary })).toHaveCount(0);
+  await expect(docRow(page, 'Dokumen Siap Uji').getByRole('button')).toHaveCount(0);
+
+  const loaded = page.waitForResponse((r) => r.url().endsWith('/api/agent/documents') && r.request().method() === 'GET');
+  await page.goto('/en/knowledge');
+  await loaded;
+  await expect(page.getByRole('button', { name: /^Upload (Document|First Document)$/ })).toHaveCount(0);
+});
+
 test('an AGENT cannot link library documents to an agent', async ({ page }) => {
   // Regression guard (was a bug): /api/agent/documents/link only checks for a signed-in user, not ROLES_MANAGE, while upload and delete
   // of agent documents are manager-only, so an AGENT can change an agent's knowledge

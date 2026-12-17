@@ -6,6 +6,8 @@ import {
   Search, X, FileSpreadsheet, File, Tag, AlertTriangle,
   Wifi, WifiOff, Plus, Info, Clock
 } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { canManageFlows } from '@/lib/auth-utils';
 
 type DocType = 'pdf' | 'docs' | 'excel' | 'csv' | 'txt' | 'all';
 
@@ -90,6 +92,9 @@ function getFileTypeBadge(filename: string) {
 }
 
 export default function KnowledgeBasePage() {
+  const { data: session } = useSession();
+  // Upload and delete are manager-only (ROLES_MANAGE on /api/agent/documents/*): agents only browse.
+  const canManage = canManageFlows(session?.user?.role);
   const [documents, setDocuments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -322,13 +327,15 @@ export default function KnowledgeBasePage() {
           >
             <RefreshCw size={18} className={loading ? 'animate-spin text-brand-light' : ''} />
           </button>
-          <button
-            onClick={() => setShowModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-brand to-brand-hover text-white font-medium rounded-lg hover:opacity-90 transition-opacity shadow-sm text-sm"
-          >
-            <Upload size={16} />
-            Upload Document
-          </button>
+          {canManage && (
+            <button
+              onClick={() => setShowModal(true)}
+              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-brand to-brand-hover text-white font-medium rounded-lg hover:opacity-90 transition-opacity shadow-sm text-sm"
+            >
+              <Upload size={16} />
+              Upload Document
+            </button>
+          )}
         </div>
       </div>
 
@@ -435,14 +442,14 @@ export default function KnowledgeBasePage() {
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 text-sm">
                 <WifiOff size={16} /> Turn on the AI Engine first
               </div>
-            ) : (
+            ) : canManage ? (
               <button
                 onClick={() => setShowModal(true)}
                 className="px-5 py-2.5 bg-gradient-to-r from-brand to-brand-hover text-white font-medium rounded-lg hover:opacity-90 text-sm shadow-sm"
               >
                 Upload First Document
               </button>
-            )}
+            ) : null}
           </div>
         ) : filteredDocuments.length === 0 ? (
           <div className="text-center py-12 text-slate-400 text-sm">
@@ -528,13 +535,16 @@ export default function KnowledgeBasePage() {
                         }) : '-'}
                       </td>
                       <td className="px-5 py-4 text-right">
-                        <button
-                          onClick={() => handleDelete(doc.id, doc.metadata?.name || doc.filename)}
-                          className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                          title="Delete document"
-                        >
-                          <Trash2 size={16} />
-                        </button>
+                        {canManage && (
+                          <button
+                            onClick={() => handleDelete(doc.id, doc.metadata?.name || doc.filename)}
+                            className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            title="Delete document"
+                            aria-label={`Delete ${doc.metadata?.name || doc.filename}`}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}

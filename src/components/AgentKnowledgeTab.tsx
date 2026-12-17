@@ -262,12 +262,14 @@ export default function AgentKnowledgeTab({ flowId }: { flowId: string | null })
                 <Library size={16} /> {t('agentBuilder', 'chooseFromLibrary')}
               </button>
             )}
-            <button
-              onClick={() => setShowModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-brand text-white rounded-lg text-sm font-medium hover:bg-brand-hover shadow-sm"
-            >
-              <Upload size={16} /> {t('agentBuilder', 'uploadDocument')}
-            </button>
+            {canManage && (
+              <button
+                onClick={() => setShowModal(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-brand text-white rounded-lg text-sm font-medium hover:bg-brand-hover shadow-sm"
+              >
+                <Upload size={16} /> {t('agentBuilder', 'uploadDocument')}
+              </button>
+            )}
           </div>
         </div>
 
@@ -326,9 +328,11 @@ export default function AgentKnowledgeTab({ flowId }: { flowId: string | null })
                       </td>
                       <td className="px-4 py-3 text-center text-slate-600 font-medium">{doc.chunkCount}</td>
                       <td className="px-4 py-3 text-right">
-                        <button onClick={() => handleDelete(doc.id, doc.metaName)} className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded">
-                          <Trash2 size={16} />
-                        </button>
+                        {canManage && (
+                          <button onClick={() => handleDelete(doc.id, doc.metaName)} aria-label={`Delete ${doc.metaName}`} className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded">
+                            <Trash2 size={16} />
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}

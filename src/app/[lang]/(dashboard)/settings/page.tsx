@@ -46,6 +46,9 @@ export default function SettingsPage() {
   /** Mirrors PUT /api/users/[id]: Super Admin for anyone, a Business Partner for their agents; never your own account. */
   const canToggleActive = (user: any) =>
     !!user && user.id !== currentUserId && (isSuperAdmin || (currentRole === 'BUSINESS_PARTNER' && user.role === 'AGENT'));
+  /** Mirrors PUT /api/users/[id] (canActOnUser): Super Admin for anyone, a Business Partner for themselves and their agents. */
+  const canEditUser = (user: any) =>
+    !!user && (isSuperAdmin || user.id === currentUserId || (currentRole === 'BUSINESS_PARTNER' && user.role === 'AGENT'));
   /** Mirrors DELETE /api/users/[id]: Super Admin for anyone, a Business Partner for their agents; never yourself. */
   const canDeleteUser = (user: any) =>
     !!user && user.id !== currentUserId && (isSuperAdmin || (currentRole === 'BUSINESS_PARTNER' && user.role === 'AGENT'));
@@ -556,14 +559,16 @@ export default function SettingsPage() {
                           {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleDateString() : 'Never'}
                         </td>
                         <td className="px-4 py-3 text-right flex items-center justify-end gap-2">
-                          <button 
-                            onClick={() => setEditingUser(user)}
-                            title={t('settings', 'editUser')}
-                            aria-label={t('settings', 'editUser')}
-                            className="p-2 text-brand hover:bg-brand-bg rounded-lg transition-colors"
-                          >
-                            <Edit2 size={16} />
-                          </button>
+                          {canEditUser(user) && (
+                            <button
+                              onClick={() => setEditingUser(user)}
+                              title={t('settings', 'editUser')}
+                              aria-label={t('settings', 'editUser')}
+                              className="p-2 text-brand hover:bg-brand-bg rounded-lg transition-colors"
+                            >
+                              <Edit2 size={16} />
+                            </button>
+                          )}
                           {canDeleteUser(user) && (
                             <button
                               onClick={() => handleDeleteUser(user)}

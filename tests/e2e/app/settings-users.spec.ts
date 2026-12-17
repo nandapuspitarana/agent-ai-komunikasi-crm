@@ -423,3 +423,23 @@ test.describe('settings: user deletion is audited', () => {
     }
   });
 });
+
+test.describe('settings: actions follow what the API allows', () => {
+  test.afterEach(() => cleanupCreatedUsers());
+
+  test('a partner sees Edit for themselves and their agents but not for another partner', async ({ page }) => {
+    // Regression guard (was a bug): the list offered Edit on every row, but PUT /api/users/[id] refuses a partner
+    // editing another partner (403), so the dialog could only fail.
+    const other = uniqueEmail('partner2');
+    sql(`INSERT INTO "crm_agent_User" (id, email, password, name, role, "tenantId", "isActive", "createdAt", "updatedAt")
+         VALUES ('u-ops-bp2-${Date.now()}', '${other}', '${BASE_HASH}', 'Ops Partner Dua', 'BUSINESS_PARTNER', '${T}', true, now(), now())`);
+    await apiLogin(page, USERS.ops.partner);
+    await openSettingsTab(page, st.tabUsers);
+    const edit = (email: string) => userRow(page, email).getByRole('button', { name: st.editUser });
+    await expect(userRow(page, other)).toBeVisible();
+    await expect(edit(other)).toHaveCount(0);
+    await expect(userRow(page, other).getByRole('button', { name: st.deleteUser })).toHaveCount(0);
+    await expect(edit(USERS.ops.agent)).toBeVisible();
+    await expect(edit(USERS.ops.partner)).toBeVisible();
+  });
+});
