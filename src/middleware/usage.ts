@@ -93,6 +93,25 @@ const PLAN_LIMITS: PlanLimits = {
   },
 };
 
+/**
+ * Tenant.subscription holds the product plan names 'free' and 'pro' (Admin > Add tenant, src/lib/admin-tenant-input.ts).
+ * Older data and seeds may hold other names, so map every value onto a limits table instead of indexing PLAN_LIMITS
+ * directly (an unknown name used to give `undefined` limits). Unknown or empty values get the free limits.
+ */
+const PLAN_ALIASES: Record<string, keyof PlanLimits> = {
+  free: 'free',
+  starter: 'starter',
+  pro: 'professional',
+  premium: 'professional',
+  professional: 'professional',
+  enterprise: 'enterprise',
+};
+
+export function planLimitsFor(subscription: string | null | undefined): UsageLimits {
+  const key = PLAN_ALIASES[String(subscription ?? '').trim().toLowerCase()] ?? 'free';
+  return PLAN_LIMITS[key];
+}
+
 export class UsageTracker {
   private readonly PREFIX = 'usage:';
   private readonly MONTH_PREFIX = 'usage:month:';
@@ -117,8 +136,7 @@ export class UsageTracker {
         return false;
       }
 
-      const plan = (tenant.subscription || 'free') as keyof PlanLimits;
-      const limits = PLAN_LIMITS[plan];
+      const limits = planLimitsFor(tenant.subscription);
 
       // Check if we should track this metric
       let limitKey: keyof UsageLimits | null = null;
@@ -300,8 +318,7 @@ export class UsageTracker {
         select: { subscription: true },
       });
 
-      const plan = (tenant?.subscription || 'free') as keyof PlanLimits;
-      return PLAN_LIMITS[plan];
+      return planLimitsFor(tenant?.subscription);
     } catch (error) {
       console.error('[Usage] Error getting limits:', error);
       return PLAN_LIMITS.free;
@@ -384,7 +401,7 @@ export class UsageTracker {
   /**
    * Upgrade tenant plan
    */
-  async upgradePlan(tenantId: string, newPlan: keyof PlanLimits): Promise<void> {
+  async upgradePlan(tenantId: string, newPlan: 'free' | 'pro'): Promise<void> {
     try {
       await prisma.tenant.update({
         where: { id: tenantId },

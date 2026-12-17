@@ -179,3 +179,15 @@ test.describe('locale prefix', () => {
     await expect(page.locator('#dashboard-sidebar nav')).toBeVisible();
   });
 });
+
+test.describe('tenant header', () => {
+  test('a signed-in page response does not expose x-tenant-id, even when the browser sends one', async ({ page }) => {
+    // Regression guard (was a bug): the middleware put the tenant id on the RESPONSE headers; it now only goes on the
+    // forwarded request, and a client-sent x-tenant-id is dropped.
+    await page.context().clearCookies();
+    await apiLogin(page, USERS.auth.agent);
+    const res = await page.context().request.get('/en/inbox', { headers: { 'x-tenant-id': 'spoofed-tenant' }, maxRedirects: 0 });
+    expect(res.status()).toBe(200);
+    expect(res.headers()['x-tenant-id']).toBeUndefined();
+  });
+});

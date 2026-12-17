@@ -14,7 +14,7 @@ async function main() {
     create: {
       id: 'default-tenant',
       name: 'ZetaCRM Demo',
-      subscription: 'premium',
+      subscription: 'pro', // product plans are 'free' | 'pro' (src/lib/admin-tenant-input.ts)
     },
   });
 

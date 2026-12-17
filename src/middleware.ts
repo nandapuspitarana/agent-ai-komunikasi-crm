@@ -65,13 +65,15 @@ export default auth((req) => {
     return NextResponse.redirect(new URL(`/${pathLocale}/login`, nextUrl));
   }
 
-  // Inject tenant context into headers for downstream use
-  const response = NextResponse.next();
+  // Tenant context for downstream server code goes on the forwarded REQUEST (never the response, which the
+  // browser sees). A client-sent x-tenant-id is always dropped so it can never be spoofed.
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.delete('x-tenant-id');
   if (req.auth?.user?.tenantId) {
-    response.headers.set('x-tenant-id', req.auth.user.tenantId);
+    requestHeaders.set('x-tenant-id', req.auth.user.tenantId);
   }
 
-  return response;
+  return NextResponse.next({ request: { headers: requestHeaders } });
 });
 
 export const config = {
