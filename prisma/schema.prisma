@@ -1,20 +1,131 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
 }
+
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  AGENT
+  BUSINESS_PARTNER
+}
+
+enum AuditAction {
+  USER_CREATED
+  USER_UPDATED
+  USER_DELETED
+  USER_LOGIN
+  USER_LOGOUT
+  PASSWORD_CHANGED
+  PASSWORD_RESET_REQUESTED
+  PASSWORD_RESET_COMPLETED
+  ROLE_CHANGED
+  STATUS_CHANGED
+  DOCUMENT_UPLOADED
+  DOCUMENT_DELETED
+  AI_AGENT_CREATED
+  AI_AGENT_UPDATED
+  AI_AGENT_DELETED
+  DATA_IMPORTED
+  DATA_EXPORTED
+  CHAT_MESSAGE_SENT
+}
+
+model User {
+  id                String              @id @default(uuid())
+  email             String              @unique
+  password          String
+  name              String
+  avatarUrl         String?             @db.Text
+  role              UserRole            @default(AGENT)
+  tenantId          String?
+  tenant            Tenant?             @relation("TenantUsers", fields: [tenantId], references: [id])
+  tenantHandoffs    Tenant[]            @relation("TenantHandoffAgent")
+  isActive          Boolean             @default(true)
+  lastLoginAt       DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  auditLogs         AuditLog[]          @relation("AuditLogUser")
+  performedAudits   AuditLog[]          @relation("AuditLogPerformedBy")
+  passwordResetTokens PasswordResetToken[]
+
+  @@map("crm_agent_User")
+}
+
+model AuditLog {
+  id            String      @id @default(uuid())
+  action        AuditAction
+  userId        String?
+  user          User?       @relation("AuditLogUser", fields: [userId], references: [id])
+  performedById String?
+  performedBy   User?       @relation("AuditLogPerformedBy", fields: [performedById], references: [id])
+  entityType    String      // "User", "Tenant", etc.
+  entityId      String?
+  changes       Json?       // Store old and new values
+  ipAddress     String?
+  userAgent     String?
+  createdAt     DateTime    @default(now())
+  
+  @@index([userId])
+  @@index([performedById])
+  @@index([action])
+  @@index([createdAt])
+  @@map("crm_agent_AuditLog")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+  
+  @@index([token])
+  @@index([userId])
+  @@map("crm_agent_PasswordResetToken")
 }
 
 model Tenant {
   id           String        @id @default(uuid())
   name         String
   subscription String        @default("free")
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  integrations Integration[]
-  flows        Flow[]
-  chatSessions ChatSession[]
+  aiEnabled    Boolean       @default(true)
+  aiSystemPrompt String?
+  humanHandoffEnabled Boolean   @default(true)
+  fallbackEmail       String?
+  handoffAgentId String?
+  handoffAgent   User?         @relation("TenantHandoffAgent", fields: [handoffAgentId], references: [id])
+  activeFlowId   String?
+  activeFlow     Flow?         @relation("TenantActiveFlow", fields: [activeFlowId], references: [id])
+  
+  // Appearance Configuration
+  themeBrandColor      String?       @default("#801517")
+  themeUserBubbleColor String?       @default("#801517")
+  themeBotBubbleColor  String?       @default("#ffffff")
+  themeBrandLogo       String?       @db.Text
+  botAvatarUrl         String?       @db.Text
+  widgetPosition       String?       @default("right")
+  widgetIconUrl        String?       @db.Text
+  visitorConfig        Json          @default("{}")
+  
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  users          User[]        @relation("TenantUsers")
+  integrations   Integration[]
+  flows          Flow[]        @relation("TenantFlows")
+  chatSessions   ChatSession[]
+  assets         Asset[]
+  visitorProfiles VisitorProfile[]
+
+  @@map("crm_agent_Tenant")
 }
 
 model Integration {
@@ -24,29 +135,66 @@ model Integration {
   provider String
   apiKey   String
   isActive Boolean @default(true)
+
+  @@map("crm_agent_Integration")
 }
 
 model Flow {
   id        String   @id @default(uuid())
   tenantId  String
-  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  tenant    Tenant   @relation("TenantFlows", fields: [tenantId], references: [id])
+  activeForTenants Tenant[] @relation("TenantActiveFlow")
   name      String
-  nodes     Json
-  edges     Json
+  description String?
+  config    Json     @default("{}")
+  metadata  Json     @default("{}")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  intents   Intent[]
+  knowledgeDocs KnowledgeDocument[]
+
+  @@index([tenantId])
+  @@map("crm_agent_Flow")
+}
+
+model Intent {
+  id               String   @id @default(uuid())
+  flowId           String
+  flow             Flow     @relation(fields: [flowId], references: [id], onDelete: Cascade)
+  name             String
+  trainingPhrases  String[]
+  responseType     String   // "text", "options", "form", "card"
+  response         String
+  options          String?
+  metadata         Json     @default("{}")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([flowId])
+  @@map("crm_agent_Intent")
 }
 
 model ChatSession {
-  id        String    @id @default(uuid())
-  tenantId  String
-  tenant    Tenant    @relation(fields: [tenantId], references: [id])
-  contactId String
-  channel   String
-  status    String    @default("bot")
-  rating    Int?      // Rating from 1 to 5 given by user at the end
-  createdAt DateTime  @default(now())
-  messages  Message[]
+  id               String    @id @default(uuid())
+  tenantId         String
+  tenant           Tenant    @relation(fields: [tenantId], references: [id])
+  contactId        String
+  channel          String
+  status           String    @default("bot")
+  rating           Int?      // Rating from 1 to 5 given by user at the end
+  review           String?   @db.Text
+  handoffRequested Boolean   @default(false)
+  assignedAgentId  String?
+  category          String?   // technical | support | sales; null = belum dikategorikan
+  suggestedCategory String?   // saran otomatis dari widget; tidak pernah menimpa category
+  categorySetById   String?
+  categorySetAt     DateTime?
+  closedAt         DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @default(now()) @updatedAt
+  messages         Message[]
+
+  @@map("crm_agent_ChatSession")
 }
 
 model Message {
@@ -56,4 +204,115 @@ model Message {
   senderType String
   content    String
   createdAt  DateTime    @default(now())
+
+  @@map("crm_agent_Message")
 }
+
+model KnowledgeDocument {
+  id          String   @id @default(uuid())
+  flowId      String?
+  flow        Flow?    @relation(fields: [flowId], references: [id], onDelete: Cascade)
+  tenantId    String
+  metaName    String
+  description String?
+  category    String?
+  tags        String[]
+  filename    String
+  fileType    String
+  status      String   @default("pending") // pending, ready, failed
+  chunkCount  Int      @default(0)
+  proxyDocId  String?  // ID from Python proxy/Supabase vector store
+  errorMsg    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([flowId])
+  @@index([tenantId])
+  @@map("crm_agent_KnowledgeDocument")
+}
+
+model Asset {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  name      String
+  data      String   @db.Text
+  createdAt DateTime @default(now())
+  
+  @@index([tenantId])
+  @@map("crm_agent_Asset")
+}
+
+model SessionContext {
+  id          String   @id @default(uuid())
+  tenantId    String
+  sessionId   String
+  data        Json
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+
+  @@unique([tenantId, sessionId])
+  @@map("crm_agent_SessionContext")
+}
+
+model MessageQueue {
+  id          String   @id @default(uuid())
+  tenantId    String
+  sessionId   String
+  payload     Json
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId, sessionId])
+  @@map("crm_agent_MessageQueue")
+}
+
+model VisitorProfile {
+  id            String   @id @default(uuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+  contactId     String
+
+  // Layer 2: Extracted from chat (NLP)
+  name          String?
+  email         String?
+  phone         String?
+
+  // Layer 1: Passive browser metadata
+  latitude      Float?
+  longitude     Float?
+  city          String?
+  country       String?
+  referrerUrl   String?  @db.Text
+  pageUrl       String?  @db.Text
+  utmSource     String?
+  utmMedium     String?
+  utmCampaign   String?
+  deviceType    String?   // "mobile" | "desktop" | "tablet"
+  browserName   String?
+  os            String?
+
+  // Layer 4: AI Classification
+  leadClassification  String   @default("cold")
+  leadScore           Int      @default(0)
+  topicsDiscussed     String[]
+  lastIntent          String?
+
+  // State flags
+  leadFormShown       Boolean  @default(false)
+
+  // Dynamic metadata (JSON array)
+  metadata      Json     @default("[]")
+
+  sessions      Int      @default(0)
+  messageCount  Int      @default(0)
+  lastSeenAt    DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([tenantId, contactId])
+  @@index([tenantId])
+  @@index([leadClassification])
+  @@index([email])
+  @@map("crm_agent_VisitorProfile")
+}
+
